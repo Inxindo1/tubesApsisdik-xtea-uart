@@ -297,7 +297,20 @@ stateDiagram-v2
 
 ## 4.7 Hierarki Modul
 
-**Tabel 4.3. Antarmuka FPGA top wrapper yang diusulkan (belum diimplementasikan).** Arah sinyal dilihat dari sisi FPGA. Pin fisik board akan ditetapkan setelah board dipilih.
+
+
+**Tabel 4.3 Hierarki modul dan status ketersediaan.**
+
+| Modul | Peran | Status |
+|---|---|---|
+| xtea_core | Enkripsi blok 64-bit dengan key 128-bit. | Source tersedia. |
+| xtea_stream | Mengumpulkan 8 byte, mengontrol core, mengeluarkan 8 byte. | Source tersedia. |
+| uart_rx | Serial ke byte dan in_valid. | Belum ditemukan; rencana. |
+| uart_tx | Byte ciphertext ke serial. | Belum ditemukan; rencana. |
+| uart_xtea_top | Menghubungkan RX, stream, dan TX. | Belum ditemukan; rencana. |
+
+
+**Tabel 4.4 Antarmuka FPGA top wrapper yang diusulkan (belum diimplementasikan).** Arah sinyal dilihat dari sisi FPGA. Pin fisik board akan ditetapkan setelah board dipilih.
 
 | Port wrapper | Arah | Lebar | Fungsi | Status |
 |---|---|---:|---|---|
@@ -307,15 +320,6 @@ stateDiagram-v2
 | uart_tx | Output | 1 | Jalur serial keluar ke host. | Rancangan; pin fisik TBD. |
 
 Tabel ini adalah spesifikasi awal wrapper, bukan bukti bahwa modul vendor wrapper atau constraint board sudah dibuat.
-
-
-| Modul | Peran | Status |
-|---|---|---|
-| xtea_core | Enkripsi blok 64-bit dengan key 128-bit. | Source tersedia. |
-| xtea_stream | Mengumpulkan 8 byte, mengontrol core, mengeluarkan 8 byte. | Source tersedia. |
-| uart_rx | Serial ke byte dan in_valid. | Belum ditemukan; rencana. |
-| uart_tx | Byte ciphertext ke serial. | Belum ditemukan; rencana. |
-| uart_xtea_top | Menghubungkan RX, stream, dan TX. | Belum ditemukan; rencana. |
 
 ## 4.8 Golden Model dan Testbench
 
