@@ -310,7 +310,20 @@ stateDiagram-v2
 | uart_xtea_top | Menghubungkan RX, stream, dan TX. | Belum ditemukan; rencana. |
 
 
-**Tabel 4.4 Antarmuka FPGA top wrapper yang diusulkan (belum diimplementasikan).** Arah sinyal dilihat dari sisi FPGA. Pin fisik board akan ditetapkan setelah board dipilih.
+**Tabel 4.4 Antarmuka modul xtea_core.** Port ini merupakan antarmuka internal core enkripsi.
+
+| Port | Arah | Lebar | Fungsi |
+|---|---|---:|---|
+| clk | Input | 1 | Clock. |
+| rst_n | Input | 1 | Reset aktif-rendah. |
+| start | Input | 1 | Memulai proses enkripsi. |
+| key | Input | 128 | Kunci XTEA. |
+| block_in | Input | 64 | Plaintext satu blok. |
+| block_out | Output | 64 | Ciphertext satu blok. |
+| busy | Output | 1 | Menandakan core sedang bekerja. |
+| done | Output | 1 | Menandakan proses enkripsi selesai. |
+
+**Tabel 4.5 Antarmuka FPGA top wrapper yang diusulkan (belum diimplementasikan).** Arah sinyal dilihat dari sisi FPGA. Pin fisik board akan ditetapkan setelah board dipilih.
 
 | Port wrapper | Arah | Lebar | Fungsi | Status |
 |---|---|---:|---|---|
