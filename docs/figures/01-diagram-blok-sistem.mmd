@@ -1,0 +1,11 @@
+flowchart LR
+  PC["Host PC / Terminal Serial"] -->|"Plaintext serial"| RX["UART RX<br/>Wrapper rencana"]
+  RX -->|"in_valid + in_data"| STREAM["xtea_stream<br/>Buffer 8 byte + FSM"]
+  STREAM -->|"start + block_in"| CORE["xtea_core<br/>XTEA 64-bit / 128-bit"]
+  CORE -->|"block_out + done"| STREAM
+  STREAM -->|"out_valid + out_data / out_ready"| TX["UART TX<br/>Wrapper rencana"]
+  TX -->|"Ciphertext serial"| HOST["Host PC / Terminal"]
+  classDef ready fill:#e6f4ef,stroke:#28765b,color:#123b2a;
+  classDef plan fill:#fff5df,stroke:#a87922,color:#553b0c;
+  class STREAM,CORE ready;
+  class RX,TX plan;

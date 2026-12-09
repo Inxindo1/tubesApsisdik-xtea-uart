@@ -1,0 +1,8 @@
+flowchart LR
+  HOST["Host / USB-UART"] <-->|"UART serial"| WRAP["FPGA top wrapper (rencana)<br/>clk • rst_n • uart_rx • uart_tx"]
+  WRAP <-->|"Byte valid-ready"| STREAM["xtea_stream"]
+  STREAM <-->|"start / done + blok 64-bit"| CORE["xtea_core"]
+  classDef ready fill:#e6f4ef,stroke:#28765b,color:#123b2a;
+  classDef plan fill:#fff5df,stroke:#a87922,color:#553b0c;
+  class HOST,WRAP plan;
+  class STREAM,CORE ready;

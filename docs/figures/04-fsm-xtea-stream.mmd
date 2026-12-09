@@ -1,0 +1,9 @@
+stateDiagram-v2
+  [*] --> RX_BLOCK
+  RX_BLOCK --> RX_BLOCK: in_valid && byte_cnt != 7
+  RX_BLOCK --> START: in_valid && byte_cnt == 7
+  START --> ENCRYPT: satu siklus
+  ENCRYPT --> ENCRYPT: core_done == 0
+  ENCRYPT --> TX_BLOCK: core_done == 1
+  TX_BLOCK --> TX_BLOCK: out_ready && byte_cnt != 7
+  TX_BLOCK --> RX_BLOCK: out_ready && byte_cnt == 7

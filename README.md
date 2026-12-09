@@ -23,6 +23,7 @@ Proyek tugas besar ACK3DAB3 — Aplikasi Sistem Digital dengan tema **Secure Com
 
 ## Dokumen progres
 - [Laporan progres BAB I–IV](docs/progres-bab-i-iv.md)
+- [Folder sumber diagram BAB IV](docs/figures/)
 - [Materi presentasi progres awal](docs/presentasi-progres-awal.md)
 
 ## Rencana kerja berikutnya
@@ -31,3 +32,12 @@ Proyek tugas besar ACK3DAB3 — Aplikasi Sistem Digital dengan tema **Secure Com
 3. Tetapkan board FPGA, baud rate, format frame, serta pin mapping.
 4. Buat wrapper FPGA dan constraint.
 5. Lengkapi konfigurasi LibreLane untuk PDK yang dipilih dan simpan hasil analisis.
+
+
+## Diagram BAB IV
+Diagram utama ditampilkan langsung dalam laporan Markdown menggunakan Mermaid. File sumber diagram juga disimpan terpisah di folder docs/figures agar dapat diedit:
+- [01-diagram-blok-sistem.mmd](docs/figures/01-diagram-blok-sistem.mmd)
+- [02-partisi-datapath-control.mmd](docs/figures/02-partisi-datapath-control.mmd)
+- [03-fsm-xtea-core.mmd](docs/figures/03-fsm-xtea-core.mmd)
+- [04-fsm-xtea-stream.mmd](docs/figures/04-fsm-xtea-stream.mmd)
+- [05-interface-eksternal.mmd](docs/figures/05-interface-eksternal.mmd)

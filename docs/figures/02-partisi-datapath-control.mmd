@@ -1,0 +1,12 @@
+flowchart TB
+  CONTROL["CONTROL PATH / FSM<br/>xtea_stream: RX_BLOCK → START → ENCRYPT → TX_BLOCK<br/>xtea_core: IDLE → LOAD → ROUND → DONE"]
+  subgraph DP["DATAPATH"]
+    direction LR
+    IN["Input byte buffer<br/>shift_reg 64-bit<br/>byte_cnt 3-bit"]
+    XTEA["XTEA datapath<br/>v0, v1, sum: 32-bit<br/>round_cnt + key selector"]
+    OUT["Output byte buffer<br/>shift_reg 64-bit<br/>out_valid / out_ready"]
+    IN --> XTEA --> OUT
+  end
+  CONTROL -.-> IN
+  CONTROL -.-> XTEA
+  CONTROL -.-> OUT

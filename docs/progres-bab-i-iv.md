@@ -169,9 +169,46 @@ Prioritas awal: (1) kebenaran fungsional dan stabilitas handshake, (2) pemenuhan
 # BAB IV — PERANCANGAN SISTEM
 
 ## 4.1 Arsitektur Sistem Target
+
+**Gambar 4.1. Diagram blok sistem target.** Diagram berikut menunjukkan aliran plaintext dari host, proses byte-stream dan XTEA, lalu pengiriman ciphertext. UART RX/TX ditandai sebagai rancangan karena belum tersedia di repository.
+
+```mermaid
+flowchart LR
+  PC["Host PC / Terminal Serial"] -->|"Plaintext serial"| RX["UART RX<br/>Wrapper rencana"]
+  RX -->|"in_valid + in_data"| STREAM["xtea_stream<br/>Buffer 8 byte + FSM"]
+  STREAM -->|"start + block_in"| CORE["xtea_core<br/>XTEA 64-bit / 128-bit"]
+  CORE -->|"block_out + done"| STREAM
+  STREAM -->|"out_valid + out_data / out_ready"| TX["UART TX<br/>Wrapper rencana"]
+  TX -->|"Ciphertext serial"| HOST["Host PC / Terminal"]
+  classDef ready fill:#e6f4ef,stroke:#28765b,color:#123b2a;
+  classDef plan fill:#fff5df,stroke:#a87922,color:#553b0c;
+  class STREAM,CORE ready;
+  class RX,TX plan;
+```
+
+
 Alur arsitektur target: Host PC/terminal serial → UART RX → xtea_stream → xtea_core → xtea_stream → UART TX → Host PC/ciphertext. Modul xtea_core dan xtea_stream tersedia; UART RX/TX serta top-level belum ditemukan.
 
 ## 4.2 Pembagian Datapath dan Control
+
+**Gambar 4.2. Partisi datapath dan control.** Blok di dalam datapath menangani penyimpanan dan pengolahan data, sedangkan FSM mengatur urutan operasinya.
+
+```mermaid
+flowchart TB
+  CONTROL["CONTROL PATH / FSM<br/>xtea_stream: RX_BLOCK → START → ENCRYPT → TX_BLOCK<br/>xtea_core: IDLE → LOAD → ROUND → DONE"]
+  subgraph DP["DATAPATH"]
+    direction LR
+    IN["Input byte buffer<br/>shift_reg 64-bit<br/>byte_cnt 3-bit"]
+    XTEA["XTEA datapath<br/>v0, v1, sum: 32-bit<br/>round_cnt + key selector"]
+    OUT["Output byte buffer<br/>shift_reg 64-bit<br/>out_valid / out_ready"]
+    IN --> XTEA --> OUT
+  end
+  CONTROL -.-> IN
+  CONTROL -.-> XTEA
+  CONTROL -.-> OUT
+```
+
+
 **Datapath:**
 - Buffer masukan shift_reg 64-bit dan penghitung byte byte_cnt 3-bit.
 - Register core v0, v1, sum, dan round_cnt.
@@ -190,9 +227,52 @@ Core memecah block_in[63:0] menjadi dua word 32-bit: bagian atas menjadi v0, bag
 Parameter key bawaan adalah 128'h000102030405060708090a0b0c0d0e0f. Pada RX_BLOCK, byte valid digeser ke register 64-bit. Setelah delapan byte terkumpul, FSM masuk START untuk memicu core, lalu ENCRYPT menunggu core_done. Hasil core disimpan ke shift register dan byte_cnt direset. Pada TX_BLOCK, out_valid aktif dan out_data mengambil byte paling signifikan. Setiap handshake out_ready menggeser register; setelah delapan byte, FSM kembali ke RX_BLOCK.
 
 ## 4.5 Integrasi UART ke Byte Stream
+
+**Gambar 4.3. Diagram interface eksternal konseptual.** Sinyal uart_rx dan uart_tx berada di wrapper teratas yang direncanakan. Nomor pin fisik dan tipe board belum diputuskan.
+
+```mermaid
+flowchart LR
+  HOST["Host / USB-UART"] <-->|"UART serial"| WRAP["FPGA top wrapper (rencana)<br/>clk • rst_n • uart_rx • uart_tx"]
+  WRAP <-->|"Byte valid-ready"| STREAM["xtea_stream"]
+  STREAM <-->|"start / done + blok 64-bit"| CORE["xtea_core"]
+  classDef ready fill:#e6f4ef,stroke:#28765b,color:#123b2a;
+  classDef plan fill:#fff5df,stroke:#a87922,color:#553b0c;
+  class HOST,WRAP plan;
+  class STREAM,CORE ready;
+```
+
+
 UART RX yang akan ditambahkan perlu menghasilkan in_valid dan in_data. UART TX perlu mengambil out_data saat out_valid aktif, lalu memberikan out_ready ketika byte dapat diterima. Wrapper harus memastikan byte tidak hilang ketika transmitter sibuk. Baud rate dan format frame harus diputuskan sebelum implementasi.
 
 ## 4.6 FSM dan Tabel Transisi
+
+**Gambar 4.4. State diagram xtea_core.** Loop pada ROUND terjadi selama penghitung belum mencapai 31.
+
+```mermaid
+stateDiagram-v2
+  [*] --> IDLE
+  IDLE --> LOAD: start = 1
+  LOAD --> ROUND: satu siklus
+  ROUND --> ROUND: round_cnt != 31
+  ROUND --> DONE: round_cnt == 31
+  DONE --> IDLE: siklus berikutnya
+```
+
+**Gambar 4.5. State diagram xtea_stream.** RX_BLOCK mengumpulkan delapan byte dan TX_BLOCK mengeluarkan delapan byte menggunakan handshake.
+
+```mermaid
+stateDiagram-v2
+  [*] --> RX_BLOCK
+  RX_BLOCK --> RX_BLOCK: in_valid && byte_cnt != 7
+  RX_BLOCK --> START: in_valid && byte_cnt == 7
+  START --> ENCRYPT: satu siklus
+  ENCRYPT --> ENCRYPT: core_done == 0
+  ENCRYPT --> TX_BLOCK: core_done == 1
+  TX_BLOCK --> TX_BLOCK: out_ready && byte_cnt != 7
+  TX_BLOCK --> RX_BLOCK: out_ready && byte_cnt == 7
+```
+
+
 
 ### FSM xtea_core
 | State | Kondisi | Next state | Aksi |
@@ -216,6 +296,19 @@ UART RX yang akan ditambahkan perlu menghasilkan in_valid dan in_data. UART TX p
 | TX_BLOCK | out_ready=1, byte_cnt=7 | RX_BLOCK | Selesaikan pengiriman blok. |
 
 ## 4.7 Hierarki Modul
+
+**Tabel 4.3. Antarmuka FPGA top wrapper yang diusulkan (belum diimplementasikan).** Arah sinyal dilihat dari sisi FPGA. Pin fisik board akan ditetapkan setelah board dipilih.
+
+| Port wrapper | Arah | Lebar | Fungsi | Status |
+|---|---|---:|---|---|
+| clk | Input | 1 | Clock dari board. | Rancangan; sumber clock board TBD. |
+| rst_n | Input | 1 | Reset aktif-rendah. | Rancangan. |
+| uart_rx | Input | 1 | Jalur serial masuk dari host. | Rancangan; pin fisik TBD. |
+| uart_tx | Output | 1 | Jalur serial keluar ke host. | Rancangan; pin fisik TBD. |
+
+Tabel ini adalah spesifikasi awal wrapper, bukan bukti bahwa modul vendor wrapper atau constraint board sudah dibuat.
+
+
 | Modul | Peran | Status |
 |---|---|---|
 | xtea_core | Enkripsi blok 64-bit dengan key 128-bit. | Source tersedia. |
@@ -225,6 +318,10 @@ UART RX yang akan ditambahkan perlu menghasilkan in_valid dan in_data. UART TX p
 | uart_xtea_top | Menghubungkan RX, stream, dan TX. | Belum ditemukan; rencana. |
 
 ## 4.8 Golden Model dan Testbench
+
+Catatan: source golden model dan testbench sudah ada, tetapi log PASS/FAIL hasil eksekusi dan waveform VCD belum disimpan sebagai bukti pada repository. Status verifikasi belum boleh dinyatakan lulus sebelum eksekusi dan pencatatan hasil dilakukan.
+
+
 Model referensi berada pada tb/xtea_golden.py dengan fungsi enkripsi/dekripsi, self-test round-trip, dan generator vector. Testbench core adalah tb/xtea_core_quick_tb.sv; testbench stream adalah tb/xtea_stream_tb.sv. File vector yang tersedia adalah tb/vectors.txt dan tb/vectors_fixedkey.txt. Log PASS/FAIL dan waveform VCD perlu disimpan setelah eksekusi; keberadaan source testbench saja belum membuktikan seluruh pengujian lulus.
 
 ## 4.9 Pekerjaan Lanjutan

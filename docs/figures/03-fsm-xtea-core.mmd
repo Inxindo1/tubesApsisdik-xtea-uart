@@ -1,0 +1,7 @@
+stateDiagram-v2
+  [*] --> IDLE
+  IDLE --> LOAD: start = 1
+  LOAD --> ROUND: satu siklus
+  ROUND --> ROUND: round_cnt != 31
+  ROUND --> DONE: round_cnt == 31
+  DONE --> IDLE: siklus berikutnya
