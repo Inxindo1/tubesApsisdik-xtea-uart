@@ -1,6 +1,6 @@
 {
-  "DESIGN_NAME": "xtea_top",
-  "VERILOG_FILES": "dir::../src/*.v",
+  "DESIGN_NAME": "xtea_stream",
+  "VERILOG_FILES": "dir::../src/*.sv",
   "CLOCK_PORT": "clk",
   "CLOCK_PERIOD": 20
 }
