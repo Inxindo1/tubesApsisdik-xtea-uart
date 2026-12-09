@@ -1,0 +1,4 @@
+sim
+sim_nix
+*.vcd
+runs/
