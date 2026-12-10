@@ -2,3 +2,6 @@ sim
 sim_nix
 sim_core
 sim_core_nix
+
+__pycache__/
+*.pyc

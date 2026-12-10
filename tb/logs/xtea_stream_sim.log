@@ -1,0 +1,4 @@
+# xtea_stream_tb (2026-12-10)
+VCD info: dumpfile xtea_stream.vcd opened for output.
+PASS (53 vektor)
+tb/xtea_stream_tb.sv:71: $finish called at 36765000 (1ps)
