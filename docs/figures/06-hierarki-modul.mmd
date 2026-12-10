@@ -1,0 +1,14 @@
+flowchart TB
+  TOP["uart_xtea_top (rencana)<br/>clk, rst_n, uart_rx, uart_tx"]
+  RX["uart_rx (rencana)"]
+  STREAM["xtea_stream"]
+  CORE["xtea_core"]
+  TX["uart_tx (rencana)"]
+  TOP --> RX
+  TOP --> STREAM
+  TOP --> TX
+  STREAM --> CORE
+  classDef ready fill:#e6f4ef,stroke:#28765b,color:#123b2a;
+  classDef plan fill:#fff5df,stroke:#a87922,color:#553b0c;
+  class STREAM,CORE ready;
+  class TOP,RX,TX plan;

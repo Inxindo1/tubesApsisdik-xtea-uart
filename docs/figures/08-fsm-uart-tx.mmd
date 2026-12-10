@@ -1,0 +1,8 @@
+stateDiagram-v2
+  [*] --> TX_IDLE
+  TX_IDLE --> TX_IDLE: in_valid = 0
+  TX_IDLE --> TX_START: in_valid = 1 (byte disimpan)
+  TX_START --> TX_DATA: satu periode bit
+  TX_DATA --> TX_DATA: bit_idx != 7
+  TX_DATA --> TX_STOP: bit_idx == 7
+  TX_STOP --> TX_IDLE: satu periode bit

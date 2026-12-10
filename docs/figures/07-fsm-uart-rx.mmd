@@ -1,0 +1,9 @@
+stateDiagram-v2
+  [*] --> RX_IDLE
+  RX_IDLE --> RX_IDLE: rx_sync = 1
+  RX_IDLE --> RX_START: rx_sync = 0
+  RX_START --> RX_DATA: tengah bit start, rx_sync = 0
+  RX_START --> RX_IDLE: tengah bit start, rx_sync = 1 (glitch)
+  RX_DATA --> RX_DATA: bit_idx != 7
+  RX_DATA --> RX_STOP: bit_idx == 7
+  RX_STOP --> RX_IDLE: akhir bit stop, valid = 1 satu siklus

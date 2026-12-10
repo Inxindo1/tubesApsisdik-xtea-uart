@@ -1,44 +1,34 @@
 # Materi Presentasi Progres Awal — XTEA UART
 
-**Batas presentasi:** rancangan konsep awal, diagram blok, external interface/pinout, dan cara kerja. Tidak membahas RTL detail, waveform, hasil sintesis, maupun layout.
+**Format:** satu kelompok, maksimal 15 menit. Isi: rancangan awal, diagram blok, external interface (pinout), dan cara kerja. Tidak membahas kode RTL, hasil sintesis, maupun layout.
 
-## Slide 1 — Judul
-Perancangan Digital Core Enkripsi XTEA melalui UART Berbasis Finite State Machine (FSM) untuk Secure Communication. Tema 01. Target PDK SKY130 (rencana).
+Slide final dibuat sebagai deck terpisah (15 slide). Berikut urutan dan alokasi waktunya.
 
-## Slide 2 — Tujuan Sistem
-Menerima plaintext dari komputer melalui UART, mengumpulkan delapan byte, mengenkripsi satu blok 64-bit dengan XTEA, dan mengirimkan kembali delapan byte ciphertext.
+| No | Slide | Isi | Waktu |
+|---:|---|---|---:|
+| 1 | Judul | Judul, tema 01 Secure Communication, nama kelompok | 0,5 menit |
+| 2 | Latar belakang | Kebutuhan, alasan memilih XTEA, tujuan proyek | 1 |
+| 3 | Gambaran sistem | PC, uart_rx, chip uart_xtea_top, uart_tx, PC; contoh vektor uji | 1 |
+| 4 | XTEA dalam empat angka | 64 bit blok, 128 bit kunci, 32 ronde, DELTA; rumus satu ronde | 1 |
+| 5 | Black box IC | Pinout uart_xtea_top: clk, rst_n, uart_rx, uart_tx (+ VDD, VSS) | 1,5 |
+| 6 | Diagram blok | uart_rx, xtea_stream, xtea_core, uart_tx; jalur kontrol dan data | 2 |
+| 7 | Antarmuka xtea_stream | Tabel port (21 bit) | 0,5 |
+| 8 | Antarmuka xtea_core | Tabel port (261 bit) | 0,5 |
+| 9 | Cara kerja | Lima langkah dan protokol stop-and-wait | 1 |
+| 10 | Waktu proses | UART 694 µs per arah, enkripsi 35 siklus (0,7 µs) | 1 |
+| 11 | State diagram | FSM xtea_stream dan xtea_core | 1,5 |
+| 12 | Spesifikasi | 50 MHz, 115200 8N1, kunci konstan, SKY130A (usulan) | 1 |
+| 13 | Peran dan jadwal | Peran A/B/C dan W11 sampai W16 | 1 |
+| 14 | Status | Sudah selesai dan langkah berikutnya | 1 |
+| 15 | Penutup | Terima kasih dan tanya jawab | 0,5 |
 
-## Slide 3 — Black-box
-Alur target: Host PC → UART RX → xtea_stream + xtea_core → UART TX → Host PC. Catatan: UART RX/TX dan top-level belum tersedia pada repository; yang sudah tersedia adalah xtea_core dan xtea_stream.
-
-## Slide 4 — Diagram Blok
-Input byte buffer (shift_reg 64-bit dan byte_cnt) → XTEA core (v0, v1, sum, key selector) → output buffer 64-bit. FSM stream dan FSM core mengendalikan prosesnya.
-
-## Slide 5 — Cara Kerja
-1. Host mengirim 8 byte plaintext.
-2. UART RX (rencana) mengubah serial menjadi byte.
-3. xtea_stream mengumpulkan 8 byte menjadi 64-bit.
-4. FSM memberi start ke xtea_core.
-5. Core menjalankan 32 putaran XTEA.
-6. Delapan byte ciphertext dikeluarkan dan dikirim melalui UART TX (rencana).
-
-## Slide 6 — Data XTEA
-Blok 64-bit = 8 byte; key 128-bit = 16 byte; ciphertext 64-bit = 8 byte. Core menggunakan 32 putaran dengan DELTA 0x9E3779B9.
-
-## Slide 7 — FSM
-FSM xtea_stream: RX_BLOCK → START → ENCRYPT → TX_BLOCK. FSM xtea_core: IDLE → LOAD → ROUND → DONE. Jelaskan kondisi transisi: byte ke-8, core_done, dan out_ready.
-
-## Slide 8 — External Interface
-Interface xtea_stream yang ada: clk, rst_n, in_valid, in_data[7:0], out_valid, out_data[7:0], out_ready. Total width port 21 bit (12 input + 9 output); ini bukan pemetaan nomor pin fisik board.
-
-## Slide 9 — Pinout Eksternal UART yang Direncanakan
-Top-level konseptual: clk, rst_n, uart_rx (input), uart_tx (output). Nomor pin, board, baud rate, dan frame format masih harus ditetapkan. Hindari mengklaim pin mapping sudah ada.
-
-## Slide 10 — Progres dan Langkah Berikutnya
-Sudah ada: core, stream controller, golden model, testbench dan test vector, config LibreLane awal. Berikutnya: jalankan TB simpan PASS/FAIL/VCD; implementasikan UART RX/TX dan top-level; tentukan board serta pinout; lengkapi FPGA wrapper; lanjutkan LibreLane dan analisis PPA/DRC/LVS.
+Total sekitar 15 menit.
 
 ## Catatan Presenter
-- Tegaskan bahwa xtea_stream adalah byte-stream controller, bukan UART transceiver.
-- CLOCK_PERIOD 20 ns pada config.json adalah constraint awal, bukan bukti Fmax 50 MHz.
-- Key stream saat ini adalah parameter tetap 128'h000102030405060708090a0b0c0d0e0f; belum ada pengaturan key via UART.
-- Jangan menyebut FPGA demo, DRC/LVS, atau hasil PPA sudah berhasil sebelum bukti tersedia.
+- uart_rx, uart_tx, dan uart_xtea_top masih rencana (kotak putus-putus pada diagram blok). Yang sudah ada di repository adalah xtea_core dan xtea_stream.
+- xtea_stream adalah byte-stream controller dengan handshake valid-ready, bukan UART transceiver.
+- Clock 50 MHz, 115200 baud, dan 8N1 adalah usulan spesifikasi awal (laporan Bab III, Tabel 3.5). CLOCK_PERIOD 20 ns pada config.json adalah target constraint, bukan hasil pengukuran Fmax.
+- Angka waktu proses (694 µs, 1,39 ms, 5,8 KB/s) adalah hasil perhitungan. Angka 35 siklus enkripsi diukur dari simulasi.
+- Key saat ini adalah parameter tetap 128'h000102030405060708090a0b0c0d0e0f; belum ada pengaturan key lewat UART.
+- Jangan menyebut demo FPGA, DRC/LVS, atau hasil PPA sudah berhasil sebelum bukti tersedia.
+- Bukti verifikasi yang boleh disebut: core 105/105, stream 53/53, vektor Go 10/10, lint bersih (log di tb/logs, waveform di tb/waveforms).

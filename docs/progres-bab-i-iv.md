@@ -1,17 +1,17 @@
 # Laporan Progres Tugas Besar — XTEA UART (BAB I–IV)
 
-> Dokumen progres awal berdasarkan repository branch main yang diperiksa pada 9 Desember 2026. Bagian yang belum tersedia diberi status rencana/belum tersedia dan tidak diklaim selesai.
+> Dokumen progres awal berdasarkan repository branch main yang diperiksa dan diperbarui pada 9–10 Desember 2026. Bagian yang belum tersedia diberi status rencana/belum tersedia dan tidak diklaim selesai.
 
 ## Identitas Proyek
 - Mata kuliah: ACK3DAB3 — Aplikasi Sistem Digital
 - Tema: 01 — Secure Communication
-- Judul kerja: Perancangan Digital Core Enkripsi XTEA melalui UART Berbasis Finite State Machine (FSM)
+- Judul: Perancangan Digital Core Enkripsi XTEA Melalui UART Berbasis Finite State Machine (FSM) pada FPGA dan ASIC (LibreLane)
 - Algoritma: XTEA, blok 64-bit, kunci 128-bit, 32 putaran
 - Target PDK: SKY130 (rencana; perlu dikonfirmasi pada konfigurasi LibreLane final)
 - Repository: https://github.com/Inxindo1/tubesApsisdik-xtea-uart
 
 ## Catatan Status
-Repository sudah memuat src/xtea_core.sv, src/xtea_stream.sv, model referensi Python, testbench, vector, dan konfigurasi LibreLane awal. Namun, UART RX/TX, top-level integrasi UART, wrapper FPGA, pin constraint, hasil simulasi tersimpan, dan hasil run LibreLane desain ini belum ditemukan. Diagram sistem akhir di bawah adalah arsitektur target.
+Repository sudah memuat src/xtea_core.sv, src/xtea_stream.sv, model referensi Python, testbench, vector, dan konfigurasi LibreLane awal. Log simulasi, log lint, dan waveform VCD sudah tersimpan di tb/logs dan tb/waveforms (lihat Tabel 4.9). UART RX/TX, top-level integrasi UART, wrapper FPGA, pin constraint, dan hasil run LibreLane desain ini belum ada. Diagram sistem akhir di bawah adalah arsitektur target; nilai clock, baud rate, dan format frame pada Bab III bagian 3.9 adalah spesifikasi awal yang diusulkan dan menunggu konfirmasi tim.
 
 ---
 
@@ -37,11 +37,16 @@ Data serial perlu dikumpulkan menjadi satu blok 64-bit sebelum dienkripsi. Modul
 4. Bagaimana menyusun rancangan portable untuk verifikasi, prototipe FPGA, dan RTL-to-GDSII?
 
 ## 1.4 Tujuan
-1. Menghasilkan rancangan digital core XTEA dengan antarmuka blok 64-bit dan key 128-bit.
-2. Menyusun FSM untuk pengumpulan data, pemicu enkripsi, pemantauan selesai, dan pengiriman hasil.
-3. Menentukan pembagian datapath-control dan spesifikasi antarmuka antar-modul.
-4. Menggunakan model referensi Python dan testbench untuk membandingkan hasil RTL dengan ciphertext yang diharapkan.
-5. Menyiapkan dasar rancangan portable untuk wrapper FPGA dan implementasi ASIC berbasis PDK terbuka.
+Tujuan disusun mengikuti enam komponen penilaian tugas besar.
+
+1. **Spesifikasi dan desain RTL (20%).** Menyusun spesifikasi dengan target clock, jumlah pin I/O, dan prioritas PPA, serta merancang core XTEA portable (blok 64-bit, key 128-bit, 32 putaran) dengan FSM berbasis enum tanpa latch dan tanpa primitive vendor.
+2. **Verifikasi fungsional (15%).** Membuktikan kebenaran RTL melalui testbench self-checking terhadap model referensi Python, lint bersih, dan seluruh state FSM terlewati, dengan log PASS/FAIL dan waveform VCD tersimpan.
+3. **Pengujian FPGA (15%).** Menjalankan core melalui wrapper vendor yang berisi pin, constraint, dan PLL bila diperlukan, serta melaporkan resource dan Fmax.
+4. **Run LibreLane dan analisis log (25%).** Menjalankan alur RTL-to-GDSII pada PDK terbuka dan menganalisis statistik sel, setup/hold slack, daya, ukuran die/core, DRC, dan LVS.
+5. **Perbandingan FPGA dan ASIC (10%).** Menyusun tabel perbandingan resource dan Fmax FPGA terhadap sel, area, timing, dan daya ASIC beserta penjelasan penyebab perbedaannya.
+6. **Presentasi dan demo (15%).** Mempresentasikan rancangan, demo FPGA, layout GDS, dan analisis log, dengan setiap anggota menjelaskan bagiannya.
+
+Dokumen progres ini baru mencakup komponen 1 (spesifikasi dan rancangan) serta sebagian komponen 2 (verifikasi core dan stream).
 
 ## 1.5 Manfaat
 Proyek menjadi sarana penerapan perancangan sistem digital sekuensial, pengolahan data, FSM, dan verifikasi RTL. Pemisahan datapath-control memudahkan analisis dan pengujian. Proyek juga menjadi dasar memahami hubungan spesifikasi RTL, kebutuhan I/O, timing, dan implementasi fisik.
@@ -86,14 +91,19 @@ RTL menggunakan tipe logic, always_comb, always_ff, dan typedef enum. Logika kom
 ## 2.7 FPGA dan ASIC
 FPGA digunakan sebagai target prototipe dan demonstrasi, sedangkan ASIC memerlukan sintesis dan implementasi fisik ke layout. Agar portable, logika inti tidak boleh bergantung pada primitive vendor, PLL, atau pemetaan pin board; kode khusus FPGA ditempatkan pada wrapper.
 
-## 2.8 PDK SKY130
+Arsitektur FPGA terdiri atas array blok logika yang berisi look-up table (LUT) dan flip-flop, jaringan interkoneksi yang dapat diprogram, blok I/O, serta blok khusus seperti block RAM, blok DSP, dan pengelola clock (PLL). Rangkaian kombinasional dipetakan ke LUT, register dipetakan ke flip-flop, dan penjumlahan lebar dapat memakai rantai carry. Laporan implementasi FPGA umumnya menyebutkan jumlah LUT dan flip-flop yang terpakai serta frekuensi maksimum (Fmax) hasil analisis timing. Pada proyek ini block RAM, DSP, dan PLL tidak dipakai di dalam core, sehingga satu RTL yang sama dapat diproses oleh alat FPGA maupun LibreLane.
+
+## 2.8 CMOS dan Sel Standar
+Teknologi CMOS membentuk gerbang logika dari pasangan transistor PMOS (jaringan pull-up) dan NMOS (jaringan pull-down) sehingga pada keadaan tetap hanya terdapat arus bocor kecil. Gerbang dasar seperti inverter, NAND, dan NOR disusun dari pasangan tersebut. Pada alur ASIC digital, perancang tidak menggambar transistor satu per satu; sintesis memetakan RTL ke pustaka sel standar, yaitu gerbang logika dan flip-flop yang sudah dirancang dengan tinggi baris seragam sehingga mudah disusun otomatis. Setiap sel memiliki fungsi logika, data timing, data daya, dan layout. Luas desain adalah jumlah luas sel ditambah ruang untuk routing, daya dinamis bergantung pada aktivitas switching, dan daya statis berasal dari arus bocor. Karena itu jumlah dan jenis sel menjadi indikator utama area dan daya yang dibaca dari log sintesis.
+
+## 2.9 PDK SKY130
 PDK menyediakan model teknologi, aturan desain, dan pustaka sel standar untuk implementasi fisik. SKY130 merupakan salah satu PDK terbuka yang dapat digunakan pada alur desain digital. Penggunaan SKY130 pada proyek ini merupakan target awal dan perlu dikonfirmasi dalam konfigurasi flow final.
 
-## 2.9 RTL-to-GDSII dengan LibreLane
+## 2.10 RTL-to-GDSII dengan LibreLane
 Alur RTL-to-GDSII mencakup pemeriksaan RTL, sintesis, floorplanning, placement, clock-tree synthesis, routing, pemeriksaan timing, dan pemeriksaan fisik. Metrik yang perlu dianalisis meliputi statistik sel, area, setup/hold slack, jalur kritis, daya, ukuran die/core, DRC, dan LVS. Hasil run untuk desain ini belum tersedia dalam repository.
 
-## 2.10 Golden Model dan Verifikasi
-File tb/xtea_golden.py menyediakan model referensi enkripsi/dekripsi, self-test round-trip, dan generator vector. Testbench xtea_core_quick_tb.sv dan xtea_stream_tb.sv membandingkan keluaran RTL dengan ciphertext referensi. Keberadaan testbench belum membuktikan test telah lulus; log PASS/FAIL dan VCD harus disimpan setelah simulasi dijalankan.
+## 2.11 Golden Model dan Verifikasi
+File tb/xtea_golden.py menyediakan model referensi enkripsi/dekripsi, self-test round-trip, dan generator vector. Testbench xtea_core_quick_tb.sv dan xtea_stream_tb.sv membandingkan keluaran RTL dengan ciphertext referensi. Hasil eksekusi (log PASS/FAIL dan waveform VCD) disimpan di tb/logs dan tb/waveforms sebagai bukti, dan model referensi diverifikasi silang dengan vektor uji dari implementasi independen (Tabel 4.9).
 
 ---
 
@@ -103,6 +113,9 @@ File tb/xtea_golden.py menyediakan model referensi enkripsi/dekripsi, self-test 
 Sistem target menerima plaintext dari komputer melalui UART, mengumpulkan delapan byte menjadi blok 64-bit, menjalankan enkripsi XTEA, lalu mengirim ciphertext kembali melalui UART. Core pemrosesan dibuat portable; UART RX/TX ditempatkan pada wrapper komunikasi. Saat ini repository baru berisi xtea_core dan xtea_stream; interface UART belum tersedia.
 
 ## 3.2 Kebutuhan Fungsional
+
+**Tabel 3.1. Kebutuhan fungsional sistem dan statusnya.**
+
 | ID | Kebutuhan | Status |
 |---|---|---|
 | FR-01 | Core menerima plaintext 64-bit dan key 128-bit. | Tersedia di xtea_core. |
@@ -122,7 +135,9 @@ Sistem target menerima plaintext dari komputer melalui UART, mengumpulkan delapa
 - Integrasi: setiap interface harus memiliki definisi arah dan lebar sinyal.
 
 ## 3.4 Antarmuka xtea_stream yang Tersedia
-Lebar total port logika adalah 21 bit: 12 bit input dan 9 bit output. Ini adalah lebar interface RTL, bukan nomor pin board.
+Lebar total port logika adalah 21 bit: 12 bit input dan 9 bit output. Ini adalah lebar interface RTL, bukan nomor pin board. Rincian port ditunjukkan pada Tabel 3.2.
+
+**Tabel 3.2. Antarmuka modul xtea_stream.**
 
 | Port | Arah | Lebar | Fungsi |
 |---|---|---:|---|
@@ -135,6 +150,9 @@ Lebar total port logika adalah 21 bit: 12 bit input dan 9 bit output. Ini adalah
 | out_ready | Input | 1 | Penerima siap mengambil byte. |
 
 ## 3.5 Antarmuka xtea_core
+
+**Tabel 3.3. Antarmuka modul xtea_core.**
+
 | Port | Arah | Lebar | Fungsi |
 |---|---|---:|---|
 | clk | Input | 1 | Clock. |
@@ -150,6 +168,11 @@ Lebar total port logika adalah 21 bit: 12 bit input dan 9 bit output. Ini adalah
 Black-box top-level secara konseptual memiliki clk, rst_n, uart_rx (input), dan uart_tx (output). Nomor pin fisik tidak dapat ditentukan sebelum board dan constraint dipilih. Baud rate dan format frame belum diputuskan; 8N1 hanya opsi awal.
 
 ## 3.7 Target Clock dan Parameter Awal
+
+Parameter yang sudah terdapat pada konfigurasi dan RTL dirangkum pada Tabel 3.4.
+
+**Tabel 3.4. Parameter awal dari konfigurasi dan RTL.**
+
 | Parameter | Nilai awal | Catatan |
 |---|---|---|
 | DESIGN_NAME | xtea_stream | Dari config.json. |
@@ -163,6 +186,36 @@ Black-box top-level secara konseptual memiliki clk, rst_n, uart_rx (input), dan 
 
 ## 3.8 Prioritas PPA dan Verifikasi
 Prioritas awal: (1) kebenaran fungsional dan stabilitas handshake, (2) pemenuhan timing target, (3) area dan daya. Rencana verifikasi mencakup vector core, pengiriman delapan byte, variasi out_ready, coverage state/transisi, log PASS/FAIL, waveform VCD, lint, pengujian wrapper FPGA, dan analisis LibreLane.
+
+## 3.9 Keputusan Spesifikasi Awal yang Diusulkan
+Beberapa parameter belum ditetapkan oleh tim. Agar rancangan Bab IV konsisten, Tabel 3.5 mengusulkan nilai awal. Seluruh nilai dapat diubah tanpa mengubah struktur rancangan karena baud rate ditentukan oleh parameter CLKS_PER_BIT dan clock ditentukan oleh constraint.
+
+**Tabel 3.5. Keputusan spesifikasi awal (usulan, menunggu konfirmasi tim).**
+
+| Parameter | Nilai usulan | Alasan |
+|---|---|---|
+| Clock sistem | 50 MHz (periode 20 ns) | Sesuai CLOCK_PERIOD pada config.json; umum tersedia pada board FPGA. Board belum dipilih. |
+| Baud rate | 115200 | Kecepatan standar yang didukung terminal serial dan konverter USB-UART. |
+| Format frame | 8N1 | 1 start bit, 8 data bit (LSB lebih dulu), tanpa parity, 1 stop bit. |
+| CLKS_PER_BIT | 434 | 50 MHz / 115200 ≈ 434,03. Galat baud sekitar 0,01%. |
+| Urutan byte | Big-endian | Byte pertama adalah byte paling signifikan v0, sama dengan model referensi. |
+| Key | Konstan di dalam desain | Pengiriman key melalui UART berada di luar cakupan versi pertama. |
+| Pin top-level | 4 sinyal: clk, rst_n, uart_rx, uart_tx | Ditambah VDD dan VSS pada ASIC. Pin yang sedikit memudahkan alur LibreLane. |
+| PDK | SKY130A | Target awal; ditetapkan eksplisit pada config.json final. |
+| Alur data | Stop-and-wait | Host menunggu 8 byte ciphertext sebelum mengirim blok berikutnya (lihat Bab IV 4.8). |
+
+Estimasi waktu per blok pada nilai usulan dirangkum pada Tabel 3.6. Satu byte UART 8N1 membutuhkan 10 bit sehingga 10 / 115200 ≈ 86,8 µs. Enkripsi memakai sekitar 35 siklus clock (state START pada stream, serta LOAD, 32 putaran ROUND, dan DONE pada core), yaitu sekitar 0,7 µs pada 20 ns per siklus.
+
+**Tabel 3.6. Estimasi waktu proses satu blok pada 50 MHz dan 115200 baud (hasil perhitungan, bukan pengukuran).**
+
+| Tahap | Perhitungan | Waktu |
+|---|---|---|
+| Menerima 8 byte | 8 × 86,8 µs | ≈ 694 µs |
+| Enkripsi XTEA | ≈ 35 siklus × 20 ns | ≈ 0,7 µs |
+| Mengirim 8 byte | 8 × 86,8 µs | ≈ 694 µs |
+| Total per blok | | ≈ 1,39 ms (≈ 5,8 KB/s) |
+
+Hampir seluruh waktu dipakai oleh UART, sehingga kecepatan UART menjadi faktor pembatas dan bukan kecepatan core enkripsi.
 
 ---
 
@@ -275,6 +328,9 @@ stateDiagram-v2
 
 
 ### FSM xtea_core
+
+**Tabel 4.1. Tabel transisi FSM xtea_core.**
+
 | State | Kondisi | Next state | Aksi |
 |---|---|---|---|
 | IDLE | start=0 | IDLE | Menunggu permintaan. |
@@ -285,6 +341,9 @@ stateDiagram-v2
 | DONE | Selalu | IDLE | Sinyal done aktif selama state DONE. |
 
 ### FSM xtea_stream
+
+**Tabel 4.2. Tabel transisi FSM xtea_stream.**
+
 | State | Kondisi | Next state | Aksi |
 |---|---|---|---|
 | RX_BLOCK | in_valid=1, byte_cnt bukan 7 | RX_BLOCK | Geser byte; increment counter. |
@@ -297,7 +356,26 @@ stateDiagram-v2
 
 ## 4.7 Hierarki Modul
 
+**Gambar 4.6. Hierarki modul.** Modul berlatar hijau sudah ada di repository; modul berlatar kuning masih rencana.
 
+```mermaid
+flowchart TB
+  TOP["uart_xtea_top (rencana)<br/>clk, rst_n, uart_rx, uart_tx"]
+  RX["uart_rx (rencana)"]
+  STREAM["xtea_stream"]
+  CORE["xtea_core"]
+  TX["uart_tx (rencana)"]
+  TOP --> RX
+  TOP --> STREAM
+  TOP --> TX
+  STREAM --> CORE
+  classDef ready fill:#e6f4ef,stroke:#28765b,color:#123b2a;
+  classDef plan fill:#fff5df,stroke:#a87922,color:#553b0c;
+  class STREAM,CORE ready;
+  class TOP,RX,TX plan;
+```
+
+Tabel 4.3 merinci peran dan status tiap modul, sedangkan Tabel 4.4 dan Tabel 4.5 memisahkan antarmuka core dan wrapper FPGA.
 
 **Tabel 4.3 Hierarki modul dan status ketersediaan.**
 
@@ -334,21 +412,101 @@ stateDiagram-v2
 
 Tabel ini adalah spesifikasi awal wrapper, bukan bukti bahwa modul vendor wrapper atau constraint board sudah dibuat.
 
-## 4.8 Golden Model dan Testbench
+## 4.8 Perancangan UART RX/TX dan Top-Level (Rencana)
+Bagian ini merancang modul yang belum ada di repository. Rancangan mengikuti usulan Tabel 3.5: 8N1, 115200 baud, CLKS_PER_BIT = 434.
 
-Catatan: source golden model dan testbench sudah ada, tetapi log PASS/FAIL hasil eksekusi dan waveform VCD belum disimpan sebagai bukti pada repository. Status verifikasi belum boleh dinyatakan lulus sebelum eksekusi dan pencatatan hasil dilakukan.
+**Aliran data dan pengendalian aliran.** uart_rx tidak memiliki mekanisme penahan: setiap byte yang selesai diterima dikeluarkan sebagai pulsa valid satu siklus. xtea_stream hanya menerima byte pada state RX_BLOCK; byte yang tiba pada state START, ENCRYPT, atau TX_BLOCK akan diabaikan. Karena itu protokol yang dirancang adalah stop-and-wait: host mengirim 8 byte, menunggu 8 byte ciphertext, baru mengirim blok berikutnya. Pada arah keluar, uart_tx menyatakan in_ready hanya ketika idle sehingga handshake valid-ready xtea_stream menahan byte berikutnya selama transmisi berlangsung.
+
+**uart_rx.** Sinyal rx diteruskan melalui dua flip-flop sinkronisasi (rx_sync) untuk mencegah metastabilitas. Start bit diperiksa pada tengah periode bit agar kedipan singkat tidak dianggap data; setiap bit data berikutnya diambil pada tengah periodenya, LSB lebih dulu.
+
+**Gambar 4.7. State diagram uart_rx.**
+
+```mermaid
+stateDiagram-v2
+  [*] --> RX_IDLE
+  RX_IDLE --> RX_IDLE: rx_sync = 1
+  RX_IDLE --> RX_START: rx_sync = 0
+  RX_START --> RX_DATA: tengah bit start, rx_sync = 0
+  RX_START --> RX_IDLE: tengah bit start, rx_sync = 1 (glitch)
+  RX_DATA --> RX_DATA: bit_idx != 7
+  RX_DATA --> RX_STOP: bit_idx == 7
+  RX_STOP --> RX_IDLE: akhir bit stop, valid = 1 satu siklus
+```
+
+**Tabel 4.6. Antarmuka modul uart_rx (rencana).**
+
+| Port | Arah | Lebar | Fungsi |
+|---|---|---:|---|
+| clk | Input | 1 | Clock. |
+| rst_n | Input | 1 | Reset aktif-rendah. |
+| rx | Input | 1 | Jalur serial dari host. |
+| out_valid | Output | 1 | Satu siklus ketika byte lengkap diterima. |
+| out_data | Output | 8 | Byte yang diterima. |
+
+Parameter: CLKS_PER_BIT (bawaan 434).
+
+**uart_tx.** Byte disimpan ketika in_valid dan in_ready bernilai 1 pada tepi clock yang sama, kemudian dikirim sebagai start bit, delapan data bit (LSB lebih dulu), dan stop bit, masing-masing selama CLKS_PER_BIT siklus.
+
+**Gambar 4.8. State diagram uart_tx.**
+
+```mermaid
+stateDiagram-v2
+  [*] --> TX_IDLE
+  TX_IDLE --> TX_IDLE: in_valid = 0
+  TX_IDLE --> TX_START: in_valid = 1 (byte disimpan)
+  TX_START --> TX_DATA: satu periode bit
+  TX_DATA --> TX_DATA: bit_idx != 7
+  TX_DATA --> TX_STOP: bit_idx == 7
+  TX_STOP --> TX_IDLE: satu periode bit
+```
+
+**Tabel 4.7. Antarmuka modul uart_tx (rencana).**
+
+| Port | Arah | Lebar | Fungsi |
+|---|---|---:|---|
+| clk | Input | 1 | Clock. |
+| rst_n | Input | 1 | Reset aktif-rendah. |
+| in_valid | Input | 1 | Byte pada in_data valid (dari out_valid xtea_stream). |
+| in_data | Input | 8 | Byte yang akan dikirim (dari out_data xtea_stream). |
+| in_ready | Output | 1 | 1 pada TX_IDLE (menuju out_ready xtea_stream). |
+| tx | Output | 1 | Jalur serial ke host; bernilai 1 saat idle. |
+
+**uart_xtea_top.** Modul ini hanya menghubungkan uart_rx, xtea_stream, dan uart_tx tanpa logika tambahan: out_valid dan out_data uart_rx menuju in_valid dan in_data xtea_stream, sedangkan out_valid, out_data, dan out_ready xtea_stream terhubung ke in_valid, in_data, dan in_ready uart_tx.
+
+**Tabel 4.8. Antarmuka modul uart_xtea_top (rencana).**
+
+| Port | Arah | Lebar | Fungsi |
+|---|---|---:|---|
+| clk | Input | 1 | Clock sistem. |
+| rst_n | Input | 1 | Reset aktif-rendah. |
+| uart_rx | Input | 1 | Serial masuk dari host. |
+| uart_tx | Output | 1 | Serial keluar ke host. |
+
+Modul-modul ini ditulis dengan gaya yang sama dengan xtea_core (always_ff, always_comb, enum) agar lolos lint dan tidak membentuk latch.
+
+## 4.9 Golden Model dan Testbench
+
+Model referensi berada pada tb/xtea_golden.py dengan fungsi enkripsi/dekripsi, self-test round-trip, dan generator vector. Model ini diverifikasi silang dengan 10 vektor uji dari paket crypto/xtea bahasa Go (tb/vectors_go.txt), sehingga kebenarannya tidak hanya bergantung pada implementasi buatan sendiri. Skrip tb/run_tests.sh menjalankan lint dan seluruh simulasi, lalu menyimpan log serta waveform. Hasilnya dirangkum pada Tabel 4.9.
+
+**Tabel 4.9. Ringkasan hasil verifikasi (dijalankan 10 Desember 2026).**
+
+| Pengujian | Berkas | Hasil | Bukti |
+|---|---|---|---|
+| xtea_core terhadap golden model, 105 vektor | tb/xtea_core_quick_tb.sv, tb/vectors.txt | PASS | tb/logs/xtea_core_sim.log, tb/waveforms/xtea_core.vcd |
+| xtea_stream, 53 vektor kunci tetap, out_ready acak | tb/xtea_stream_tb.sv, tb/vectors_fixedkey.txt | PASS | tb/logs/xtea_stream_sim.log, tb/waveforms/xtea_stream.vcd |
+| xtea_core terhadap 10 vektor referensi independen (Go crypto/xtea) | tb/vectors_go.txt | PASS | tb/logs/xtea_core_go_vectors.log |
+| Lint Verilator -Wall (xtea_core dan xtea_stream) | src/*.sv | Bersih | tb/logs/lint.log |
+
+Setiap vektor melewati seluruh state kedua FSM (IDLE-LOAD-ROUND-DONE dan RX_BLOCK-START-ENCRYPT-TX_BLOCK), dan variasi out_ready acak menguji penahan pada TX_BLOCK. Pengukuran coverage state dan transisi dengan alat khusus belum dijalankan, dan testbench untuk uart_rx, uart_tx, dan uart_xtea_top menunggu modulnya dibuat.
 
 
-Model referensi berada pada tb/xtea_golden.py dengan fungsi enkripsi/dekripsi, self-test round-trip, dan generator vector. Testbench core adalah tb/xtea_core_quick_tb.sv; testbench stream adalah tb/xtea_stream_tb.sv. File vector yang tersedia adalah tb/vectors.txt dan tb/vectors_fixedkey.txt. Log PASS/FAIL dan waveform VCD perlu disimpan setelah eksekusi; keberadaan source testbench saja belum membuktikan seluruh pengujian lulus.
-
-## 4.9 Pekerjaan Lanjutan
-1. Jalankan testbench dan simpan log serta VCD.
-2. Implementasikan UART RX dan UART TX.
-3. Buat top-level integrasi UART.
-4. Tentukan board, baud rate, format frame, dan file pin/timing constraint.
-5. Jalankan lint RTL.
-6. Lengkapi konfigurasi LibreLane untuk PDK yang dipilih, jalankan flow, dan simpan log analisis.
-7. Tambahkan wrapper FPGA, demo, laporan resource/Fmax, GDS, DRC, dan LVS.
+## 4.10 Pekerjaan Lanjutan
+1. Implementasikan uart_rx, uart_tx, dan uart_xtea_top sesuai Bagian 4.8, lengkap dengan testbench self-checking.
+2. Konfirmasi keputusan Tabel 3.5 dengan tim: board FPGA, clock, baud rate, dan format frame.
+3. Buat wrapper FPGA, file pin dan timing constraint, jalankan implementasi, dan catat resource serta Fmax.
+4. Ubah DESIGN_NAME pada librelane/config.json ke top-level final (uart_xtea_top), jalankan flow, dan simpan folder run terbaru.
+5. Analisis log LibreLane (statistik sel, slack, daya, ukuran die/core, DRC, LVS) dan susun tabel FPGA vs ASIC.
+6. Ukur coverage state dan transisi, lalu tambahkan pada Tabel 4.9.
 
 ## Referensi
 - ACK3DAB3. (2026). *Final Project: Aplikasi Sistem Digital* [Panduan tugas besar].
@@ -357,10 +515,11 @@ Model referensi berada pada tb/xtea_golden.py dengan fungsi enkripsi/dekripsi, s
 - Microchip Technology Inc. (2003). *AN774: Asynchronous Communications with the PICmicro USART.* https://www.microchip.com/content/dam/mchp/documents/OTH/ApplicationNotes/ApplicationNotes/00774a.pdf
 - Needham, R. M., & Wheeler, D. J. (1997). *Tea extensions.*
 - SkyWater PDK. (n.d.). *SKY130 PDK documentation.* https://skywater-pdk.readthedocs.io/en/main/
-- Inixindo1. (2026). *tubesApsisdik-xtea-uart* [Repository GitHub]. https://github.com/Inxindo1/tubesApsisdik-xtea-uart
+- The Go Authors. (n.d.). *Package xtea: test vectors (xtea_test.go).* https://go.googlesource.com/crypto/+/refs/tags/v0.2.0/xtea/xtea_test.go
+- Inxindo1. (2026). *tubesApsisdik-xtea-uart* [Repository GitHub]. https://github.com/Inxindo1/tubesApsisdik-xtea-uart
 
 ## Inventaris Repository
-Snapshot branch main saat diperiksa:
-- Ada: src/xtea_core.sv, src/xtea_stream.sv, tb/xtea_golden.py, tb/xtea_core_quick_tb.sv, tb/xtea_stream_tb.sv, dua file vector, dan librelane/config.json.
-- Folder fpga/ dan docs/ sebelumnya hanya berisi .gitkeep.
+Snapshot branch main setelah pembaruan 10 Desember 2026:
+- Ada: src/xtea_core.sv, src/xtea_stream.sv, tb/xtea_golden.py, tb/xtea_core_quick_tb.sv, tb/xtea_stream_tb.sv, tb/run_tests.sh, tiga file vector (vectors.txt, vectors_fixedkey.txt, vectors_go.txt), log di tb/logs, waveform di tb/waveforms, sumber dan gambar diagram di docs/figures, dan librelane/config.json.
+- Belum ada: uart_rx, uart_tx, uart_xtea_top, isi folder fpga/, hasil run LibreLane.
 - librelane/config.json menetapkan DESIGN_NAME=xtea_stream, CLOCK_PORT=clk, CLOCK_PERIOD=20; konfigurasi PDK dan hasil run belum tersedia.
