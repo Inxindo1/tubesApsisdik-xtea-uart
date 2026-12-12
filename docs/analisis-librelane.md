@@ -29,7 +29,8 @@ Desain: `xtea_stream` (membungkus `xtea_core`). Dua run: `run20ns` (CLOCK_PERIOD
 3. **Daya.** Turun dari 1,13 mW ke 0,74 mW saat clock diperlambat (daya dinamis sebanding frekuensi). Ini estimasi OpenROAD tanpa aktivitas switching nyata, jadi dipakai untuk perbandingan relatif.
 4. **Area.** Area instance sama (37488,5 um2) di kedua run; jumlah instance berbeda tipis (6677 vs 6713) akibat perbaikan timing/buffer yang berbeda. Die 44289,9 um2 (sekitar 0,044 mm2).
 5. **Signoff fisik.** DRC router sempat 826 pelanggaran di iterasi awal lalu konvergen ke 0 (run20ns: 826, 344, 259, 1, 0; run30ns: 532, 173, 143, 0). Magic DRC = 0, LVS = 0, antenna = 0 (run20ns memakai 1 diode antena).
-6. **Warning yang muncul** (tidak menggagalkan flow): SDC fallback (PNR_SDC_FILE/SIGNOFF_SDC_FILE belum didefinisikan), VSRC_LOC_FILES (IR drop, abaikan karena bukan chip top-level), threshold wire length tidak diset, STA-1140 (library sudah ada), DRT-0349 (LEF58 mcon dilewati), Max Slew dan Max Cap di beberapa corner, serta 2 floating nets (RSZ-0020, perlu diperiksa di netlist, kemungkinan sinyal tak terpakai).
+6. **Warning yang muncul** (tidak menggagalkan flow): SDC fallback (PNR_SDC_FILE/SIGNOFF_SDC_FILE belum didefinisikan), VSRC_LOC_FILES (IR drop, abaikan karena bukan chip top-level), threshold wire length tidak diset, STA-1140 (library sudah ada), DRT-0349 (LEF58 mcon dilewati), Max Slew dan Max Cap di beberapa corner, serta 2 floating nets (RSZ-0020). Log langkah 32 (`openroad-repairdesignpostgpl`) menunjukkan kedua net itu adalah `VGND` dan `VPWR`, yaitu rel ground dan power yang belum tersambung ke sumber pada tahap placement karena VSRC tidak didefinisikan. Ini warning standar flow, bukan cacat desain; LVS = 0 dan DRC = 0 mendukung hal ini.
+7. **Perbaikan otomatis pada langkah 32 (run30ns).** OpenROAD menemukan 38 pelanggaran slew dan 16 pelanggaran fanout, meresize 8 instance, dan menyisipkan 160 buffer di 44 net; hitungan pelanggaran pada iterasi akhir menjadi 0 pada tabel log.
 
 ## Dampak ke desain
 
@@ -39,6 +40,5 @@ Desain: `xtea_stream` (membungkus `xtea_core`). Dua run: `run20ns` (CLOCK_PERIOD
 
 ## Langkah lanjutan
 
-- Cek 2 floating nets di `runs/run30ns` (laporan OpenROAD).
 - Simpan screenshot layout KLayout (`librelane --last-run --flow openinklayout config_30ns.json` atau buka `final/gds/*.gds`) untuk laporan.
 - Setelah `uart_xtea_top` jadi, jalankan ulang flow dengan DESIGN_NAME top.
