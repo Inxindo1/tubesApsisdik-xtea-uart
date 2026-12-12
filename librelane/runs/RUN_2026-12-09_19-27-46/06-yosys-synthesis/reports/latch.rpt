@@ -1,0 +1,8 @@
+
+16. Executing PROC_DLATCH pass (convert process syncs to latches).
+No latch inferred for signal `\xtea_stream.\next_state' from process `\xtea_stream.$proc$/home/fakhr/tubesApsisdik-xtea-uart/src/xtea_stream.sv:36$1'.
+No latch inferred for signal `\xtea_core.\next_state' from process `\xtea_core.$proc$/home/fakhr/tubesApsisdik-xtea-uart/src/xtea_core.sv:56$28'.
+No latch inferred for signal `\xtea_core.\k_a' from process `\xtea_core.$proc$/home/fakhr/tubesApsisdik-xtea-uart/src/xtea_core.sv:38$13'.
+No latch inferred for signal `\xtea_core.\k_b' from process `\xtea_core.$proc$/home/fakhr/tubesApsisdik-xtea-uart/src/xtea_core.sv:38$13'.
+No latch inferred for signal `\xtea_core.\v0_next' from process `\xtea_core.$proc$/home/fakhr/tubesApsisdik-xtea-uart/src/xtea_core.sv:38$13'.
+No latch inferred for signal `\xtea_core.\v1_next' from process `\xtea_core.$proc$/home/fakhr/tubesApsisdik-xtea-uart/src/xtea_core.sv:38$13'.

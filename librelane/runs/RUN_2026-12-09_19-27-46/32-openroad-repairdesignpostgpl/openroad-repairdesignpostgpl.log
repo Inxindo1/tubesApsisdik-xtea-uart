@@ -1,0 +1,244 @@
+Reading timing models for corner max_tt_025C_1v80…
+Reading timing library for the 'max_tt_025C_1v80' corner at '/home/fakhr/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib'…
+Reading timing models for corner min_ss_100C_1v60…
+Reading timing library for the 'min_ss_100C_1v60' corner at '/home/fakhr/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__ss_100C_1v60.lib'…
+Reading timing models for corner nom_tt_025C_1v80…
+Reading timing library for the 'nom_tt_025C_1v80' corner at '/home/fakhr/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib'…
+[WARNING STA-1140] /home/fakhr/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib line 1, library sky130_fd_sc_hd__tt_025C_1v80 already exists.
+Reading timing models for corner max_ff_n40C_1v95…
+Reading timing library for the 'max_ff_n40C_1v95' corner at '/home/fakhr/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__ff_n40C_1v95.lib'…
+Reading timing models for corner nom_ff_n40C_1v95…
+Reading timing library for the 'nom_ff_n40C_1v95' corner at '/home/fakhr/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__ff_n40C_1v95.lib'…
+[WARNING STA-1140] /home/fakhr/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__ff_n40C_1v95.lib line 1, library sky130_fd_sc_hd__ff_n40C_1v95 already exists.
+Reading timing models for corner max_ss_100C_1v60…
+Reading timing library for the 'max_ss_100C_1v60' corner at '/home/fakhr/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__ss_100C_1v60.lib'…
+[WARNING STA-1140] /home/fakhr/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__ss_100C_1v60.lib line 1, library sky130_fd_sc_hd__ss_100C_1v60 already exists.
+Reading timing models for corner min_tt_025C_1v80…
+Reading timing library for the 'min_tt_025C_1v80' corner at '/home/fakhr/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib'…
+[WARNING STA-1140] /home/fakhr/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib line 1, library sky130_fd_sc_hd__tt_025C_1v80 already exists.
+Reading timing models for corner nom_ss_100C_1v60…
+Reading timing library for the 'nom_ss_100C_1v60' corner at '/home/fakhr/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__ss_100C_1v60.lib'…
+[WARNING STA-1140] /home/fakhr/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__ss_100C_1v60.lib line 1, library sky130_fd_sc_hd__ss_100C_1v60 already exists.
+Reading timing models for corner min_ff_n40C_1v95…
+Reading timing library for the 'min_ff_n40C_1v95' corner at '/home/fakhr/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__ff_n40C_1v95.lib'…
+[WARNING STA-1140] /home/fakhr/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__ff_n40C_1v95.lib line 1, library sky130_fd_sc_hd__ff_n40C_1v95 already exists.
+Reading OpenROAD database at '/home/fakhr/tubesApsisdik-xtea-uart/librelane/runs/RUN_2026-12-09_19-27-46/28-openroad-globalplacement/xtea_stream.odb'…
+Reading design constraints file at '/nix/store/77wvcpiq8m6hkbp0bl6hdimqfagqqz3x-python3-3.13.9-env/lib/python3.13/site-packages/librelane/scripts/base.sdc'…
+[INFO] Using clock clk…
+[INFO] Setting output delay to: 4.0
+[INFO] Setting input delay to: 4.0
+[INFO] Setting load to: 0.033442
+[INFO] Setting clock uncertainty to: 0.25
+[INFO] Setting clock transition to: 0.1499999999999999944488848768742172978818416595458984375
+[INFO] Setting timing derate to: 5.0%
+[INFO RSZ-0027] Inserted 11 sky130_fd_sc_hd__clkdlybuf4s25_1 input buffers.
+[INFO RSZ-0028] Inserted 9 sky130_fd_sc_hd__clkdlybuf4s25_1 output buffers.
++ repair_design -verbose -max_wire_length 0.0 -slew_margin 20.0 -cap_margin 20.0
+Iteration |   Area    | Resized | Buffers | Nets repaired | Remaining
+---------------------------------------------------------------------
+        0 |     +0.0% |       0 |       0 |             0 |      1649
+       10 |     +0.0% |       0 |       0 |             0 |      1639
+       20 |     +0.0% |       0 |       0 |             0 |      1629
+       30 |     +0.0% |       0 |       0 |             0 |      1619
+       40 |     +0.0% |       0 |       0 |             0 |      1609
+       50 |     +0.0% |       0 |       0 |             0 |      1599
+       60 |     +0.0% |       0 |       0 |             0 |      1589
+       70 |     +0.0% |       0 |       0 |             0 |      1579
+       80 |     +0.0% |       0 |       0 |             0 |      1569
+       90 |     +0.0% |       0 |       0 |             0 |      1559
+      100 |     +0.0% |       0 |       0 |             0 |      1549
+      110 |     +0.0% |       0 |       0 |             0 |      1539
+      120 |     +0.0% |       0 |       0 |             0 |      1529
+      130 |     +0.0% |       0 |       0 |             0 |      1519
+      140 |     +0.0% |       0 |       0 |             0 |      1509
+      150 |     +0.0% |       0 |       0 |             0 |      1499
+      160 |     +0.0% |       0 |       0 |             0 |      1489
+      170 |     +0.0% |       0 |       1 |             1 |      1479
+      180 |     +0.0% |       0 |       1 |             1 |      1469
+      190 |     +0.0% |       0 |       1 |             1 |      1459
+      200 |     +0.0% |       0 |       1 |             1 |      1449
+      210 |     +0.0% |       0 |       1 |             1 |      1439
+      220 |     +0.0% |       0 |       1 |             1 |      1429
+      230 |     +0.0% |       0 |       1 |             1 |      1419
+      240 |     +0.0% |       0 |       1 |             1 |      1409
+      250 |     +0.0% |       0 |       1 |             1 |      1399
+      260 |     +0.0% |       0 |       1 |             1 |      1389
+      270 |     +0.0% |       0 |       1 |             1 |      1379
+      280 |     +0.0% |       0 |       1 |             1 |      1369
+      290 |     +0.0% |       0 |       1 |             1 |      1359
+      300 |     +0.0% |       0 |       1 |             1 |      1349
+      310 |     +0.0% |       0 |       1 |             1 |      1339
+      320 |     +0.0% |       0 |       1 |             1 |      1329
+      330 |     +0.0% |       0 |       1 |             1 |      1319
+      340 |     +0.0% |       0 |       1 |             1 |      1309
+      350 |     +0.0% |       0 |       1 |             1 |      1299
+      360 |     +0.0% |       0 |       1 |             1 |      1289
+      370 |     +0.0% |       0 |       1 |             1 |      1279
+      380 |     +0.1% |       0 |       2 |             2 |      1269
+      390 |     +0.1% |       0 |       2 |             2 |      1259
+      400 |     +0.1% |       0 |       2 |             2 |      1249
+      410 |     +0.1% |       0 |       2 |             2 |      1239
+      420 |     +0.1% |       0 |       3 |             3 |      1229
+      430 |     +0.1% |       0 |       3 |             3 |      1219
+      440 |     +0.1% |       0 |       3 |             3 |      1209
+      450 |     +0.1% |       0 |       3 |             3 |      1199
+      460 |     +0.2% |       2 |       4 |             5 |      1189
+      470 |     +0.3% |       2 |       6 |             7 |      1179
+      480 |     +0.3% |       2 |       6 |             7 |      1169
+      490 |     +0.3% |       2 |       6 |             7 |      1159
+      500 |     +0.3% |       2 |       6 |             7 |      1149
+      510 |     +0.4% |       3 |       9 |            10 |      1139
+      520 |     +0.4% |       3 |       9 |            10 |      1129
+      530 |     +0.4% |       3 |       9 |            10 |      1119
+      540 |     +0.4% |       3 |       9 |            10 |      1109
+      550 |     +0.4% |       3 |       9 |            10 |      1099
+      560 |     +0.6% |       4 |      11 |            12 |      1089
+      570 |     +0.6% |       4 |      12 |            13 |      1079
+      580 |     +0.6% |       4 |      12 |            13 |      1069
+      590 |     +0.6% |       4 |      12 |            13 |      1059
+      600 |     +0.6% |       4 |      12 |            13 |      1049
+      610 |     +0.7% |       5 |      15 |            17 |      1039
+      620 |     +0.7% |       5 |      15 |            17 |      1029
+      630 |     +0.7% |       5 |      15 |            17 |      1019
+      640 |     +0.7% |       5 |      15 |            17 |      1009
+      650 |     +0.9% |       6 |      18 |            20 |       999
+      660 |     +0.9% |       6 |      18 |            20 |       989
+      670 |     +0.9% |       6 |      18 |            20 |       979
+      680 |     +0.9% |       6 |      18 |            20 |       969
+      690 |     +0.9% |       6 |      18 |            20 |       959
+      700 |     +1.0% |       7 |      19 |            21 |       949
+      710 |     +1.0% |       7 |      19 |            21 |       939
+      720 |     +1.0% |       7 |      19 |            21 |       929
+      730 |     +1.0% |       7 |      19 |            21 |       919
+      740 |     +1.0% |       7 |      20 |            22 |       909
+      750 |     +1.0% |       7 |      20 |            22 |       899
+      760 |     +1.0% |       7 |      20 |            22 |       889
+      770 |     +1.0% |       7 |      20 |            22 |       879
+      780 |     +1.1% |       8 |      22 |            24 |       869
+      790 |     +1.1% |       8 |      22 |            24 |       859
+      800 |     +1.1% |       8 |      22 |            24 |       849
+      810 |     +1.1% |       8 |      22 |            24 |       839
+      820 |     +1.1% |       8 |      22 |            24 |       829
+      830 |     +1.1% |       8 |      22 |            24 |       819
+      840 |     +1.1% |       8 |      22 |            24 |       809
+      850 |     +1.1% |       8 |      22 |            24 |       799
+      860 |     +1.1% |       8 |      22 |            24 |       789
+      870 |     +1.1% |       8 |      22 |            24 |       779
+      880 |     +1.1% |       8 |      22 |            24 |       769
+      890 |     +1.1% |       8 |      22 |            24 |       759
+      900 |     +1.1% |       8 |      22 |            24 |       749
+      910 |     +1.1% |       8 |      22 |            24 |       739
+      920 |     +1.1% |       8 |      22 |            24 |       729
+      930 |     +1.1% |       8 |      22 |            24 |       719
+      940 |     +1.1% |       8 |      22 |            24 |       709
+      950 |     +1.1% |       8 |      22 |            24 |       699
+      960 |     +1.1% |       8 |      22 |            24 |       689
+      970 |     +1.1% |       8 |      22 |            24 |       679
+      980 |     +1.1% |       8 |      22 |            24 |       669
+      990 |     +1.1% |       8 |      22 |            24 |       659
+     1000 |     +1.1% |       8 |      22 |            24 |       649
+     1010 |     +1.1% |       8 |      23 |            25 |       639
+     1020 |     +1.1% |       8 |      23 |            25 |       629
+     1030 |     +1.1% |       8 |      23 |            25 |       619
+     1040 |     +1.1% |       8 |      23 |            25 |       609
+     1050 |     +1.1% |       8 |      23 |            25 |       599
+     1060 |     +1.1% |       8 |      23 |            25 |       589
+     1070 |     +1.1% |       8 |      23 |            25 |       579
+     1080 |     +1.1% |       8 |      23 |            25 |       569
+     1090 |     +1.1% |       8 |      23 |            25 |       559
+     1100 |     +1.1% |       8 |      23 |            25 |       549
+     1110 |     +1.1% |       8 |      23 |            25 |       539
+     1120 |     +2.2% |       8 |      44 |            28 |       529
+     1130 |     +2.2% |       8 |      45 |            29 |       519
+     1140 |     +2.2% |       8 |      45 |            29 |       509
+     1150 |     +2.2% |       8 |      45 |            29 |       499
+     1160 |     +2.2% |       8 |      45 |            29 |       489
+     1170 |     +2.2% |       8 |      45 |            29 |       479
+     1180 |     +2.2% |       8 |      45 |            29 |       469
+     1190 |     +2.2% |       8 |      45 |            29 |       459
+     1200 |     +2.2% |       8 |      45 |            29 |       449
+     1210 |     +2.2% |       8 |      45 |            29 |       439
+     1220 |     +2.2% |       8 |      45 |            29 |       429
+     1230 |     +2.2% |       8 |      45 |            29 |       419
+     1240 |     +2.2% |       8 |      45 |            29 |       409
+     1250 |     +2.2% |       8 |      45 |            29 |       399
+     1260 |     +2.6% |       8 |      53 |            30 |       389
+     1270 |     +2.6% |       8 |      53 |            30 |       379
+     1280 |     +2.6% |       8 |      53 |            30 |       369
+     1290 |     +2.6% |       8 |      53 |            30 |       359
+     1300 |     +2.6% |       8 |      53 |            30 |       349
+     1310 |     +2.6% |       8 |      53 |            30 |       339
+     1320 |     +2.6% |       8 |      53 |            30 |       329
+     1330 |     +2.6% |       8 |      53 |            30 |       319
+     1340 |     +3.1% |       8 |      65 |            31 |       309
+     1350 |     +3.1% |       8 |      65 |            31 |       299
+     1360 |     +3.2% |       8 |      66 |            32 |       289
+     1370 |     +3.2% |       8 |      66 |            32 |       279
+     1380 |     +3.2% |       8 |      66 |            32 |       269
+     1390 |     +3.2% |       8 |      66 |            32 |       259
+     1400 |     +3.2% |       8 |      66 |            32 |       249
+     1410 |     +3.2% |       8 |      66 |            32 |       239
+     1420 |     +3.2% |       8 |      66 |            32 |       229
+     1430 |     +3.2% |       8 |      66 |            32 |       219
+     1440 |     +4.0% |       8 |      83 |            33 |       209
+     1450 |     +4.2% |       8 |      86 |            34 |       199
+     1460 |     +5.4% |       8 |     111 |            36 |       189
+     1470 |     +5.4% |       8 |     111 |            36 |       179
+     1480 |     +5.4% |       8 |     111 |            36 |       169
+     1490 |     +5.4% |       8 |     111 |            36 |       159
+     1500 |     +5.4% |       8 |     111 |            36 |       149
+     1510 |     +5.4% |       8 |     111 |            36 |       139
+     1520 |     +5.4% |       8 |     111 |            36 |       129
+     1530 |     +5.4% |       8 |     111 |            36 |       119
+     1540 |     +5.4% |       8 |     111 |            36 |       109
+     1550 |     +5.4% |       8 |     111 |            36 |        99
+     1560 |     +5.4% |       8 |     111 |            36 |        89
+     1570 |     +5.7% |       8 |     116 |            38 |        79
+     1580 |     +5.8% |       8 |     119 |            41 |        69
+     1590 |     +5.9% |       8 |     121 |            43 |        59
+     1600 |     +5.9% |       8 |     121 |            43 |        49
+     1610 |     +5.9% |       8 |     121 |            43 |        39
+     1620 |     +5.9% |       8 |     121 |            43 |        29
+     1630 |     +5.9% |       8 |     121 |            43 |        19
+     1640 |     +7.7% |       8 |     160 |            44 |         9
+    final |     +7.7% |       8 |     160 |            44 |         0
+---------------------------------------------------------------------
+[INFO RSZ-0034] Found 38 slew violations.
+[INFO RSZ-0035] Found 16 fanout violations.
+[INFO RSZ-0039] Resized 8 instances.
+[INFO RSZ-0038] Inserted 160 buffers in 44 nets.
+[WARNING RSZ-0020] found 2 floating nets.
+ VGND
+ VPWR
++ detailed_placement -max_displacement  500 100 
+Placement Analysis
+---------------------------------
+total displacement       4425.9 u
+average displacement        1.8 u
+max displacement           17.4 u
+original HPWL           42616.6 u
+legalized HPWL          46686.6 u
+delta HPWL                   10 %
+
+[INFO DPL-0020] Mirrored 625 instances
+[INFO DPL-0021] HPWL before           46686.6 u
+[INFO DPL-0022] HPWL after            45539.2 u
+[INFO DPL-0023] HPWL delta               -2.5 %
+Setting global connections for newly added cells…
+[INFO] Setting global connections...
+[INFO ODB-0403] 720 connections made, 0 conflicts skipped.
+Updating metrics…
+Cell type report:                       Count       Area
+  Fill cell                               142     533.01
+  Tap cell                                511     639.36
+  Buffer                                    8      40.04
+  Timing Repair Buffer                    180    1574.01
+  Inverter                                 40     150.14
+  Sequential cell                         176    4624.44
+  Multi-Input combinational cell         1393   14112.28
+  Total                                  2450   21673.29
+Writing OpenROAD database to '/home/fakhr/tubesApsisdik-xtea-uart/librelane/runs/RUN_2026-12-09_19-27-46/32-openroad-repairdesignpostgpl/xtea_stream.odb'…
+Writing netlist to '/home/fakhr/tubesApsisdik-xtea-uart/librelane/runs/RUN_2026-12-09_19-27-46/32-openroad-repairdesignpostgpl/xtea_stream.nl.v'…
+Writing powered netlist to '/home/fakhr/tubesApsisdik-xtea-uart/librelane/runs/RUN_2026-12-09_19-27-46/32-openroad-repairdesignpostgpl/xtea_stream.pnl.v'…
+Writing layout to '/home/fakhr/tubesApsisdik-xtea-uart/librelane/runs/RUN_2026-12-09_19-27-46/32-openroad-repairdesignpostgpl/xtea_stream.def'…
+Writing timing constraints to '/home/fakhr/tubesApsisdik-xtea-uart/librelane/runs/RUN_2026-12-09_19-27-46/32-openroad-repairdesignpostgpl/xtea_stream.sdc'…

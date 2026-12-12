@@ -1,0 +1,5 @@
+`verilator_config
+lint_off -rule DECLFILENAME
+lint_off -rule EOFNEWLINE
+lint_off -rule UNDRIVEN -file "/home/fakhr/tubesApsisdik-xtea-uart/librelane/runs/run20ns/tmp/cd7ebbbe7add49d5b449b2c701a09f94.bb.v"
+lint_off -rule UNUSEDSIGNAL -file "/home/fakhr/tubesApsisdik-xtea-uart/librelane/runs/run20ns/tmp/cd7ebbbe7add49d5b449b2c701a09f94.bb.v"
