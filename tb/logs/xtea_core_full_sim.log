@@ -1,0 +1,21 @@
+# xtea_core_tb: vektor, skenario terarah, coverage FSM (2026-12-12)
+VCD info: dumpfile xtea_core_full.vcd opened for output.
+tb/vectors.txt: 105 lulus, 0 gagal (latensi harus 34 siklus)
+tb/vectors_go.txt: 10 lulus, 0 gagal (latensi harus 34 siklus)
+
+Coverage state (jumlah siklus di state):
+  IDLE   249                     
+  LOAD   120                     
+  ROUND  3819                     
+  DONE   119                     
+Coverage transisi (legal):
+  IDLE  -> IDLE  : 129                     
+  IDLE  -> LOAD  : 120                     
+  LOAD  -> ROUND : 120                     
+  ROUND -> ROUND : 3700                     
+  ROUND -> DONE  : 119                     
+  DONE  -> IDLE  : 119                     
+Transisi ilegal saat rst_n = 1: 0
+
+PASS (115 vektor + skenario terarah + coverage FSM penuh)
+tb/xtea_core_tb.sv:198: $finish called at 43130000 (1ps)

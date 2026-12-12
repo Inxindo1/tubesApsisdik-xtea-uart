@@ -10,7 +10,8 @@ Proyek tugas besar ACK3DAB3 — Aplikasi Sistem Digital dengan tema **Secure Com
 - tb/xtea_golden.py: model referensi Python.
 - tb/xtea_core_quick_tb.sv dan tb/xtea_stream_tb.sv: testbench core dan stream.
 - tb/vectors.txt dan tb/vectors_fixedkey.txt: test vector; tb/vectors_go.txt: 10 vektor referensi independen dari Go crypto/xtea.
-- tb/run_tests.sh: menjalankan lint dan semua simulasi, menyimpan log ke tb/logs dan waveform ke tb/waveforms. Hasil terakhir: core 105/105 PASS, stream 53/53 PASS, vektor Go 10/10 PASS, lint Verilator bersih.
+- tb/run_tests.sh: menjalankan lint dan semua simulasi, menyimpan log ke tb/logs dan waveform ke tb/waveforms. Hasil terakhir: core 105/105 PASS, testbench lengkap core (115 vektor, skenario terarah, coverage FSM penuh, 4/4 mutasi terdeteksi) PASS, stream 53/53 PASS, vektor Go 10/10 PASS, lint Verilator bersih.
+- docs/librelane-run.md: panduan run LibreLane, data yang harus dikumpulkan, dan kriteria selesai peran A.
 - librelane/config.json: konfigurasi awal DESIGN_NAME=xtea_stream, CLOCK_PORT=clk, CLOCK_PERIOD=20.
 
 ### Belum tersedia pada repository saat progres diperiksa

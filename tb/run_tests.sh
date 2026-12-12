@@ -19,6 +19,12 @@ python3 tb/gen_fixedkey.py > /dev/null
 mv -f xtea_core.vcd tb/waveforms/ 2>/dev/null
 
 {
+  echo "# xtea_core_tb: vektor, skenario terarah, coverage FSM ($(date -u +%F))"
+  iverilog -g2012 -o /tmp/sim_core_full tb/xtea_core_tb.sv src/xtea_core.sv && vvp /tmp/sim_core_full +dump
+} 2>&1 | tee tb/logs/xtea_core_full_sim.log
+mv -f xtea_core_full.vcd tb/waveforms/ 2>/dev/null
+
+{
   echo "# xtea_stream_tb ($(date -u +%F))"
   iverilog -g2012 -o /tmp/sim_stream tb/xtea_stream_tb.sv src/xtea_stream.sv src/xtea_core.sv && vvp /tmp/sim_stream +dump
 } 2>&1 | tee tb/logs/xtea_stream_sim.log

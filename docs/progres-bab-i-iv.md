@@ -217,6 +217,8 @@ Estimasi waktu per blok pada nilai usulan dirangkum pada Tabel 3.6. Satu byte UA
 
 Hampir seluruh waktu dipakai oleh UART, sehingga kecepatan UART menjadi faktor pembatas dan bukan kecepatan core enkripsi.
 
+**Risiko timing.** Satu siklus ROUND menghitung dua setengah-ronde berantai (v0_next lalu v1_next). Estimasi Yosys menunjukkan lintasan kombinasional terpanjang sekitar 88 level gerbang. Angka ini bukan timing sebenarnya, tetapi target 20 ns pada Sky130 maupun 50 MHz pada FPGA belum terjamin. Bila slack negatif, mitigasinya adalah memperlonggar periode clock ASIC, menyesuaikan CLKS_PER_BIT dengan clock yang tercapai, atau mengubah core menjadi setengah-ronde per siklus (64 siklus). Keputusan final menunggu hasil run LibreLane dan implementasi FPGA.
+
 ---
 
 # BAB IV — PERANCANGAN SISTEM
@@ -495,9 +497,10 @@ Model referensi berada pada tb/xtea_golden.py dengan fungsi enkripsi/dekripsi, s
 | xtea_core terhadap golden model, 105 vektor | tb/xtea_core_quick_tb.sv, tb/vectors.txt | PASS | tb/logs/xtea_core_sim.log, tb/waveforms/xtea_core.vcd |
 | xtea_stream, 53 vektor kunci tetap, out_ready acak | tb/xtea_stream_tb.sv, tb/vectors_fixedkey.txt | PASS | tb/logs/xtea_stream_sim.log, tb/waveforms/xtea_stream.vcd |
 | xtea_core terhadap 10 vektor referensi independen (Go crypto/xtea) | tb/vectors_go.txt | PASS | tb/logs/xtea_core_go_vectors.log |
+| xtea_core: 115 vektor, skenario terarah, dan coverage FSM | tb/xtea_core_tb.sv | PASS | tb/logs/xtea_core_full_sim.log, tb/waveforms/xtea_core_full.vcd |
 | Lint Verilator -Wall (xtea_core dan xtea_stream) | src/*.sv | Bersih | tb/logs/lint.log |
 
-Setiap vektor melewati seluruh state kedua FSM (IDLE-LOAD-ROUND-DONE dan RX_BLOCK-START-ENCRYPT-TX_BLOCK), dan variasi out_ready acak menguji penahan pada TX_BLOCK. Pengukuran coverage state dan transisi dengan alat khusus belum dijalankan, dan testbench untuk uart_rx, uart_tx, dan uart_xtea_top menunggu modulnya dibuat.
+Testbench lengkap xtea_core (tb/xtea_core_tb.sv) menguji skenario terarah: start saat ROUND dan saat DONE diabaikan, reset asinkron di tengah enkripsi, dua enkripsi berurutan dengan kunci berbeda, sinyal done tepat satu siklus, busy dan done tidak pernah bersamaan, serta latensi tetap 34 siklus dari start sampai done. Coverage FSM diukur oleh monitor di dalam testbench: keempat state (IDLE, LOAD, ROUND, DONE) dan keenam transisi legal terlewati, dan tidak ada transisi ilegal saat rst_n = 1. Untuk memastikan testbench benar-benar mendeteksi kesalahan, empat mutasi RTL (DELTA salah, jumlah putaran 31, IDLE langsung ke ROUND, DONE menerima start) semuanya menghasilkan FAIL. Variasi out_ready acak pada testbench xtea_stream menguji penahan pada TX_BLOCK. Testbench untuk uart_rx, uart_tx, dan uart_xtea_top menunggu modulnya dibuat.
 
 
 ## 4.10 Pekerjaan Lanjutan
@@ -506,7 +509,8 @@ Setiap vektor melewati seluruh state kedua FSM (IDLE-LOAD-ROUND-DONE dan RX_BLOC
 3. Buat wrapper FPGA, file pin dan timing constraint, jalankan implementasi, dan catat resource serta Fmax.
 4. Ubah DESIGN_NAME pada librelane/config.json ke top-level final (uart_xtea_top), jalankan flow, dan simpan folder run terbaru.
 5. Analisis log LibreLane (statistik sel, slack, daya, ukuran die/core, DRC, LVS) dan susun tabel FPGA vs ASIC.
-6. Ukur coverage state dan transisi, lalu tambahkan pada Tabel 4.9.
+6. Tambahkan coverage FSM untuk xtea_stream, uart_rx, dan uart_tx setelah modul UART dibuat.
+7. Ikuti panduan docs/librelane-run.md untuk run LibreLane dan pengumpulan data analisis.
 
 ## Referensi
 - ACK3DAB3. (2026). *Final Project: Aplikasi Sistem Digital* [Panduan tugas besar].
@@ -520,6 +524,6 @@ Setiap vektor melewati seluruh state kedua FSM (IDLE-LOAD-ROUND-DONE dan RX_BLOC
 
 ## Inventaris Repository
 Snapshot branch main setelah pembaruan 10 Desember 2026:
-- Ada: src/xtea_core.sv, src/xtea_stream.sv, tb/xtea_golden.py, tb/xtea_core_quick_tb.sv, tb/xtea_stream_tb.sv, tb/run_tests.sh, tiga file vector (vectors.txt, vectors_fixedkey.txt, vectors_go.txt), log di tb/logs, waveform di tb/waveforms, sumber dan gambar diagram di docs/figures, dan librelane/config.json.
+- Ada: src/xtea_core.sv, src/xtea_stream.sv, tb/xtea_golden.py, tb/xtea_core_quick_tb.sv, tb/xtea_core_tb.sv, tb/xtea_stream_tb.sv, tb/run_tests.sh, docs/librelane-run.md, tiga file vector (vectors.txt, vectors_fixedkey.txt, vectors_go.txt), log di tb/logs, waveform di tb/waveforms, sumber dan gambar diagram di docs/figures, dan librelane/config.json.
 - Belum ada: uart_rx, uart_tx, uart_xtea_top, isi folder fpga/, hasil run LibreLane.
 - librelane/config.json menetapkan DESIGN_NAME=xtea_stream, CLOCK_PORT=clk, CLOCK_PERIOD=20; konfigurasi PDK dan hasil run belum tersedia.
