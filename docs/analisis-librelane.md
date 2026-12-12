@@ -40,5 +40,8 @@ Desain: `xtea_stream` (membungkus `xtea_core`). Dua run: `run20ns` (CLOCK_PERIOD
 
 ## Langkah lanjutan
 
-- Simpan screenshot layout KLayout (`librelane --last-run --flow openinklayout config_30ns.json` atau buka `final/gds/*.gds`) untuk laporan.
 - Setelah `uart_xtea_top` jadi, jalankan ulang flow dengan DESIGN_NAME top.
+
+## Gambar layout
+
+LibreLane otomatis merender layout akhir ke `final/render/xtea_stream.png`. Salinan run 30 ns ada di `docs/figures/09-layout-run30ns.png` (die sekitar 44290 um2, 6713 instance, routing metal berlapis). Gambar ini dipakai sebagai Gambar layout akhir pada Bab V.
