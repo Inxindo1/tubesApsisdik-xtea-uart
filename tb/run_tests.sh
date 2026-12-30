@@ -10,6 +10,7 @@ python3 tb/gen_fixedkey.py > /dev/null
   echo "# verilator lint ($(date -u +%F))"
   verilator --lint-only -Wall --top-module xtea_core   src/xtea_core.sv   && echo "LINT_OK xtea_core"
   verilator --lint-only -Wall --top-module xtea_stream src/xtea_stream.sv src/xtea_core.sv && echo "LINT_OK xtea_stream"
+  verilator --lint-only -Wall --top-module uart_xtea_top src/*.sv && echo "LINT_OK uart_xtea_top"
 } 2>&1 | tee tb/logs/lint.log
 
 {
