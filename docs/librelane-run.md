@@ -65,3 +65,69 @@ Nama kunci metrik dapat berbeda antar versi; skrip di atas menyaring dengan pola
 - [ ] Setup dan hold slack tidak negatif pada periode yang dilaporkan
 - [ ] Metrik dan screenshot layout tersimpan di repo
 - [ ] Analisis log tertulis dan data masuk tabel FPGA vs ASIC
+
+## Run untuk top-level `uart_xtea_top` (setelah UART dari anggota B masuk ke `main`)
+
+Jalankan setelah `src/uart_rx.sv`, `src/uart_tx.sv`, dan `src/uart_xtea_top.sv` ada di repo dan semua tes PASS.
+
+**1. Ambil kode terbaru dan uji** (Ubuntu, di luar nix-shell):
+
+```bash
+cd ~/tubesApsisdik-xtea-uart
+git pull
+bash tb/run_tests.sh
+```
+
+**2. Buat config ASIC.** Clock ASIC 33,3 MHz, sehingga `CLKS_PER_BIT` = 289 (bawaan RTL 434 untuk FPGA 50 MHz). Nilainya diatur lewat `SYNTH_PARAMETERS`:
+
+```bash
+cd ~/tubesApsisdik-xtea-uart/librelane
+cat > config_top_30ns.json <<'JSON'
+{
+  "DESIGN_NAME": "uart_xtea_top",
+  "VERILOG_FILES": "dir::../src/*.sv",
+  "CLOCK_PORT": "clk",
+  "CLOCK_PERIOD": 30,
+  "SYNTH_PARAMETERS": ["CLKS_PER_BIT=289"]
+}
+JSON
+```
+
+Jika LibreLane menolak `SYNTH_PARAMETERS`, hapus baris itu dan ubah nilai bawaan `CLKS_PER_BIT` di `uart_xtea_top.sv` sementara untuk run ini (jangan di-commit), atau minta Claude menyiapkan versi lain.
+
+**3. Jalankan LibreLane** (masuk nix-shell):
+
+```bash
+cd ~/librelane
+nix-shell
+```
+
+Di dalam `nix-shell`:
+
+```bash
+cd ~/tubesApsisdik-xtea-uart/librelane
+librelane --run-tag runtop30ns config_top_30ns.json
+```
+
+**4. Ambil angka** setelah muncul `Flow complete`:
+
+```bash
+python3 - <<'EOF'
+import json,re
+m=json.load(open("runs/runtop30ns/final/metrics.json"))
+pat=re.compile(r"(^timing__setup__ws$|setup_vio__count$|^timing__hold__ws$|design__instance__count$|design__instance__area$|power__total|magic__drc_error|design__lvs_error|design__die__area|route__antenna_violation__count|route__wirelength$)")
+for k,v in m.items():
+    if pat.search(k): print(k,v)
+EOF
+```
+
+**5. Simpan ke repo.** Ketik `exit` satu kali untuk keluar dari nix-shell, lalu:
+
+```bash
+cd ~/tubesApsisdik-xtea-uart
+git add librelane/config_top_30ns.json librelane/runs/runtop30ns
+git commit -m "chore: hasil LibreLane uart_xtea_top 30 ns"
+git push
+```
+
+Kirim output angka ke Claude untuk memperbarui `docs/analisis-librelane.md` dan Bab V. Jika ada setup violation, ulangi dengan `CLOCK_PERIOD` 40 dan `--run-tag runtop40ns`.
