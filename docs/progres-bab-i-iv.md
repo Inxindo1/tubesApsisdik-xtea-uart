@@ -502,6 +502,12 @@ Model referensi berada pada tb/xtea_golden.py dengan fungsi enkripsi/dekripsi, s
 
 Testbench lengkap xtea_core (tb/xtea_core_tb.sv) menguji skenario terarah: start saat ROUND dan saat DONE diabaikan, reset asinkron di tengah enkripsi, dua enkripsi berurutan dengan kunci berbeda, sinyal done tepat satu siklus, busy dan done tidak pernah bersamaan, serta latensi tetap 34 siklus dari start sampai done. Coverage FSM diukur oleh monitor di dalam testbench: keempat state (IDLE, LOAD, ROUND, DONE) dan keenam transisi legal terlewati, dan tidak ada transisi ilegal saat rst_n = 1. Untuk memastikan testbench benar-benar mendeteksi kesalahan, empat mutasi RTL (DELTA salah, jumlah putaran 31, IDLE langsung ke ROUND, DONE menerima start) semuanya menghasilkan FAIL. Variasi out_ready acak pada testbench xtea_stream menguji penahan pada TX_BLOCK. Testbench untuk uart_rx, uart_tx, dan uart_xtea_top menunggu modulnya dibuat.
 
+Gambar 4.9 memperlihatkan bentuk gelombang satu proses enkripsi pada xtea_core yang direkam dari tb/waveforms/xtea_core_full.vcd. Sinyal start naik satu siklus, lalu state berpindah dari IDLE (0) ke LOAD (1) selama satu siklus, ke ROUND (2) selama 32 siklus, ke DONE (3) selama satu siklus, dan kembali ke IDLE (0). Selama ROUND, sum bertambah DELTA tiap siklus (0000..., 9E37..., 3C6E..., dan seterusnya) sedangkan v0 dan v1 berubah hingga akhirnya block_out bernilai 497DF3D072612CB5, sama dengan ciphertext dari golden model untuk plaintext 4142434445464748 dan kunci 000102030405060708090a0b0c0d0e0f. Nilai block_out sebelum enkripsi dimulai (EE7A716F...) adalah sisa hasil enkripsi sebelumnya, bukan bagian dari enkripsi ini.
+
+**Gambar 4.9. Bentuk gelombang satu proses enkripsi XTEA pada xtea_core (GTKWave).**
+
+![](figures/10-gelombang-xtea-core.png)
+
 
 ## 4.10 Pekerjaan Lanjutan
 1. Implementasikan uart_rx, uart_tx, dan uart_xtea_top sesuai Bagian 4.8, lengkap dengan testbench self-checking.
