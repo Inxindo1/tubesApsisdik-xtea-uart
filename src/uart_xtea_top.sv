@@ -13,7 +13,6 @@ module uart_xtea_top #(
 
     logic       stream_valid;
     logic [7:0] stream_data;
-    logic       stream_ready;
 
     logic       tx_ready;
 

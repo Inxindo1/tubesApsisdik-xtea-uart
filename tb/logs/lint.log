@@ -1,3 +1,4 @@
-# verilator lint (2026-12-12)
+# verilator lint (2026-12-31)
 LINT_OK xtea_core
 LINT_OK xtea_stream
+LINT_OK uart_xtea_top
