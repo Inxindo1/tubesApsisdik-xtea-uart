@@ -1,4 +1,4 @@
-# xtea_core_tb: vektor, skenario terarah, coverage FSM (2026-12-31)
+# xtea_core_tb: vektor, skenario terarah, coverage FSM (2026-12-12)
 VCD info: dumpfile xtea_core_full.vcd opened for output.
 tb/vectors.txt: 105 lulus, 0 gagal (latensi harus 34 siklus)
 tb/vectors_go.txt: 10 lulus, 0 gagal (latensi harus 34 siklus)

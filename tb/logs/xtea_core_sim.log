@@ -1,4 +1,4 @@
-# xtea_core_quick_tb (2026-12-31)
+# xtea_core_quick_tb (2026-12-12)
 VCD info: dumpfile xtea_core.vcd opened for output.
 PASS (105 vektor)
 tb/xtea_core_quick_tb.sv:54: $finish called at 38895000 (1ps)
