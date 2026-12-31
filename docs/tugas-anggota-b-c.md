@@ -60,7 +60,7 @@ uart_tx  #(.CLKS_PER_BIT(CLKS_PER_BIT)) u_tx (.clk, .rst_n, .in_valid(tx_valid),
 
 ---
 
-## Anggota B: UART, top-level, FPGA
+## Anggota B: UART, top-level, FPGA (tanpa board fisik)
 
 ### Tugas B1 sampai B4: RTL (letakkan di `src/`)
 
@@ -77,34 +77,28 @@ Hal yang sering salah:
 - Pakai reset asinkron aktif-rendah (`always_ff @(posedge clk or negedge rst_n)`) agar sama dengan core.
 - Jangan membuat latch (semua keluaran `always_comb` punya nilai bawaan). Jangan memakai fitur yang tidak bisa disintesis.
 
-### Tugas B5 sampai B9: FPGA
+### Tugas B5 sampai B9: FPGA tanpa perangkat fisik (hanya simulasi dan implementasi)
 
-Pengujian FPGA bernilai 15% dari nilai. Mulai pilih board **sekarang**, jangan menunggu RTL selesai.
+Tim tidak memakai board fisik. Pengujian FPGA (15%) dikerjakan lewat sintesis ke perangkat FPGA target dan simulasi, tanpa memprogram board. **Konfirmasikan ke dosen** bahwa pendekatan ini diterima untuk komponen Pengujian FPGA, dan tanyakan tool atau perangkat target yang diharapkan (Quartus, Vivado, atau open-source).
 
 | No | Tugas | Detail |
 |---|---|---|
-| B5 | Tentukan board dan tool | Tanyakan ke dosen board apa yang dipakai (misalnya DESim atau board Intel/Xilinx lain) dan tool-nya (Quartus atau Vivado). Catat clock board (biasanya 50 MHz atau 100 MHz) |
-| B6 | Wrapper FPGA di `fpga/` | `fpga/<board>_top.sv` yang membungkus `uart_xtea_top`: (a) clock: pakai langsung jika 50 MHz, atau PLL/pembagi jika berbeda dan sesuaikan `CLKS_PER_BIT`; (b) sinkronisasi reset 2 flip-flop dari tombol; (c) opsional LED indikator (RX aktif, TX aktif) |
-| B7 | Constraint pin | `.xdc` (Vivado) atau `.qsf` dan `.sdc` (Quartus): pin `clk`, `rst_n`, `uart_rx`, `uart_tx`, dan constraint clock sesuai periode. Kalau board tidak punya USB-UART, pakai adaptor USB-serial 3,3 V di pin GPIO: TX adaptor ke `uart_rx` FPGA, RX adaptor ke `uart_tx` FPGA, dan GND disatukan |
-| B8 | Sintesis dan implementasi | Jalankan sampai bitstream. Simpan laporan **utilisasi** (LUT, FF), **timing** (WNS/Fmax), dan **daya** jika tersedia, plus screenshot-nya di `fpga/reports/`. Jika timing gagal di 50 MHz: turunkan clock FPGA dan hitung ulang `CLKS_PER_BIT`, atau minta A mengubah core jadi setengah-putaran per siklus |
-| B9 | Uji di board | Program FPGA, kirim data dari PC dengan skrip Python (di bawah), bandingkan dengan `tb/xtea_golden.py`. Simpan log terminal, foto board, dan hasil perbandingan di `fpga/reports/` |
+| B5 | Pilih perangkat FPGA target dan tool | Pilih satu keluarga perangkat (misalnya Xilinx 7-series, Intel Cyclone, atau Lattice iCE40/ECP5 untuk tool open-source). Catat nama perangkat di laporan sebagai target sintesis, bukan board yang dipakai |
+| B6 | Wrapper dan constraint | `fpga/<perangkat>_top.sv` (opsional) dan file constraint clock (`.xdc`, `.sdc`, atau `.lpf`) dengan periode 20 ns. Cukup constraint clock, tanpa pin fisik, karena tidak ada board |
+| B7 | Sintesis dan implementasi | Jalankan sintesis dan place-and-route sampai laporan. Simpan di `fpga/reports/`: utilisasi (LUT, FF, carry), timing (WNS dan Fmax), dan daya jika tersedia, beserta screenshot atau file laporan |
+| B8 | Simulasi pasca-sintesis | Simulasikan netlist hasil sintesis dengan testbench top-level dari C. Hasilnya harus sama dengan simulasi RTL (`49 7d f3 d0 72 61 2c b5`). Ini menggantikan uji di board sebagai bukti fungsi |
+| B9 | Dokumentasi | Catat perintah yang dipakai, versi tool, dan hasilnya supaya bisa diulang. Jika Fmax di bawah 50 MHz, tulis analisisnya dan turunkan clock target (hitung ulang `CLKS_PER_BIT`) |
 
-Skrip uji PC (`fpga/host_test.py`, butuh `pip install pyserial`):
+Jalan tanpa tool vendor (open-source), di Ubuntu: `sudo apt install yosys nextpnr-ice40 nextpnr-ecp5`. Contoh sintesis `xtea_stream` untuk iCE40, lalu place-and-route dengan target clock 50 MHz:
 
-```python
-import sys, serial
-sys.path.insert(0, "../tb")
-from xtea_golden import encrypt_words
-KEY = [0x00010203, 0x04050607, 0x08090a0b, 0x0c0d0e0f]
-ser = serial.Serial(sys.argv[1], 115200, timeout=2)   # contoh: COM5 atau /dev/ttyUSB0
-for pt in [bytes.fromhex("4142434445464748"), bytes(range(8)), b"\xff"*8]:
-    ser.write(pt); got = ser.read(8)
-    v0, v1 = encrypt_words(int.from_bytes(pt[:4],"big"), int.from_bytes(pt[4:],"big"), KEY)
-    exp = v0.to_bytes(4,"big") + v1.to_bytes(4,"big")
-    print(pt.hex(), got.hex(), "OK" if got == exp else "SALAH (harusnya " + exp.hex() + ")")
+```bash
+yosys -p "read_verilog -sv src/*.sv; synth_ice40 -flatten -top uart_xtea_top -json top.json; stat"
+nextpnr-ice40 --hx8k --package ct256 --json top.json --freq 50
 ```
 
-Output yang dibutuhkan laporan dari B: tabel utilisasi FPGA, Fmax atau WNS, daftar pin, foto atau screenshot demo, dan log uji PC.
+Angka awal dari Claude (hanya sintesis, tanpa place-and-route, `xtea_stream` tanpa UART): iCE40 453 LUT4 dan 172 flip-flop; Xilinx 7-series sekitar 434 LUT dan 172 flip-flop (59 CARRY4); ECP5 468 LUT4 dan 172 flip-flop. Fmax belum diketahui karena butuh place-and-route. Angka final harus diambil ulang dengan `uart_xtea_top`.
+
+Output yang dibutuhkan laporan dari B: tabel utilisasi, Fmax atau WNS, perintah dan versi tool, serta log simulasi pasca-sintesis.
 
 ---
 
@@ -128,8 +122,8 @@ Opsional (nilai tambah): mutation test sederhana (ubah sampling bit dari tengah 
 
 | No | Tugas | Detail |
 |---|---|---|
-| C6 | Tabel FPGA vs ASIC (10%) | Satu tabel dengan kolom FPGA dan ASIC. Baris: clock yang dicapai (Fmax FPGA vs 33,3 MHz ASIC), ukuran (LUT/FF vs jumlah sel dan area um2), daya, jumlah pin, waktu proses satu blok, alur kerja dan lama proses, fleksibilitas (bisa diprogram ulang vs tetap), biaya. Data ASIC ada di `docs/analisis-librelane.md`, data FPGA dari laporan B. Beri satu paragraf analisis: kapan FPGA lebih cocok dan kapan ASIC |
-| C7 | Bab VI dan VII | Bab VI: pengujian FPGA dan perbandingan FPGA vs ASIC. Bab VII: kesimpulan dan saran (batasan: key konstan, mode per blok tanpa IV, daya hanya estimasi, run ASIC belum memakai SDC dengan input/output delay) |
+| C6 | Tabel FPGA vs ASIC (10%) | Satu tabel dengan kolom FPGA dan ASIC. Baris: clock yang dicapai (Fmax FPGA vs 33,3 MHz ASIC), ukuran (LUT/FF vs jumlah sel dan area um2), daya, jumlah pin, waktu proses satu blok, alur kerja dan lama proses, fleksibilitas (bisa diprogram ulang vs tetap), biaya. Data ASIC ada di `docs/analisis-librelane.md`, data FPGA dari laporan sintesis B (utilisasi dan Fmax hasil implementasi, bukan uji di board). Beri satu paragraf analisis: kapan FPGA lebih cocok dan kapan ASIC |
+| C7 | Bab VI dan VII | Bab VI: implementasi FPGA dan simulasi (tanpa board fisik; jelaskan alasannya sebagai batasan) dan perbandingan FPGA vs ASIC. Bab VII: kesimpulan dan saran (batasan: key konstan, mode per blok tanpa IV, daya hanya estimasi, run ASIC belum memakai SDC dengan input/output delay) |
 | C8 | Pelengkap laporan | Abstrak, daftar isi, daftar gambar dan tabel, daftar pustaka, **pernyataan penggunaan AI** (diwajibkan di PDF), lampiran kode. Gabungkan Bab I sampai V yang sudah ada di `docs/` |
 | C9 | Format sesuai aturan PDF | Times New Roman 12, spasi 1,5, margin 4-3-3-3 cm, nomor halaman di bawah tengah, kode pakai Courier New, semua gambar dan tabel bernomor dan dirujuk di teks, minimal 30 halaman pada versi akhir. Bab I sampai V sudah mengikuti format ini (lihat `docs/*.docx`) |
 | C10 | Presentasi akhir dan demo (15%) | Perbarui PPT progres: tambah hasil verifikasi, hasil LibreLane, hasil FPGA, dan skenario demo. Latih demo: kirim 8 byte lewat terminal atau skrip dan tampilkan ciphertext yang cocok dengan golden model |
@@ -160,9 +154,10 @@ Struktur wajib: `src/`, `tb/`, `fpga/`, `librelane/`, `docs/`. File `.vcd` dan f
 
 - [ ] `uart_rx.sv`, `uart_tx.sv`, `uart_xtea_top.sv` ada di `src/` dan lint bersih
 - [ ] Testbench UART RX, TX, dan top-level PASS (log dan VCD tersimpan)
-- [ ] Vektor `41..48` menghasilkan `49 7d f3 d0 72 61 2c b5` di simulasi dan di board
+- [ ] Vektor `41..48` menghasilkan `49 7d f3 d0 72 61 2c b5` di simulasi RTL dan pasca-sintesis
 - [ ] Laporan utilisasi dan timing FPGA tersimpan di `fpga/reports/`
-- [ ] Bukti uji di board (log atau foto) tersimpan
+- [ ] Simulasi pasca-sintesis cocok dengan simulasi RTL
+- [ ] Dosen sudah mengonfirmasi simulasi tanpa board diterima
 - [ ] Tabel FPGA vs ASIC lengkap
 - [ ] Bab VI, VII, abstrak, daftar pustaka, pernyataan AI selesai
 - [ ] Format laporan sesuai aturan, minimal 30 halaman
